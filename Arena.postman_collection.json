@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "Arena MongoDB",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "api/tenants",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tenants"
+      }
+    },
+    {
+      "name": "api/tenants/wngn",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tenants/wngn"
+      }
+    },
+    {
+      "name": "api/league?route=/standings&tenant=wngn",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/league?route=/standings&tenant=wngn"
+      }
+    }
+  ]
+}

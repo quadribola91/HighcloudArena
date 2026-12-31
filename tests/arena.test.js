@@ -1,0 +1,57 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const mongoose=require('mongoose')
+const {MongoMemoryReplSet}=require('mongodb-memory-server-core')
+test('Arena API with MongoDB',async t=>{
+ const mongo=await MongoMemoryReplSet.create({replSet:{count:1}})
+ t.after(async()=>{await mongoose.disconnect();await mongo.stop()})
+ const email='owner@example.org',password='Test-only-start-321',newPassword='Changed-only-321'
+ Object.assign(process.env,{MONGODB_URI:mongo.getUri(),MONGO_DB:'testArena',WNGN_ADMIN_KEY:'z'.repeat(48),ARENA_FREE_PILOT:'true',HIGHCLOUD_OWNER_EMAIL:email,HIGHCLOUD_OWNER_USERNAME:'owner',HIGHCLOUD_OWNER_PHONE:'+12025550100',HIGHCLOUD_OWNER_COUNTRY:'US',HIGHCLOUD_OWNER_PASSWORD:password})
+ const app=await require('../server.js')()
+ const server=app.listen(0,'127.0.0.1')
+ await new Promise(r=>server.once('listening',r))
+ t.after(()=>server.close())
+ const origin='http://127.0.0.1:'+server.address().port
+ let cookie=''
+ async function call(url,body,status=200){
+  const res=await fetch(origin+url,{method:body?'POST':'GET',headers:{origin,cookie,'content-type':'application/json'},body:body&&JSON.stringify(body)})
+  const data=await res.json()
+  assert.equal(res.status,status,url+' '+(typeof data==='string'?data:res.status))
+  if(res.headers.has('set-cookie'))cookie=res.headers.get('set-cookie').split(';')[0]
+  return data
+ }
+ assert((await (await fetch(origin)).text()).includes('HighCloudInc Arena'))
+ assert.equal((await call('/health')).database,'connected')
+ assert.equal((await call('/api/tenants/wngn')).data.name,'WNGN')
+ await call('/api/tenants/unknown',null,404)
+ const api='/api/league?route=/'
+ await call(api+'data&console=1',null,401)
+ assert((await call(api+'staff',{email,password})).change)
+ assert((await call(api+'staff',{email,password,newPassword})).console)
+ const view=await call(api+'data&console=1')
+ const item={slug:'alpha',name:'Alpha',email:'alpha@example.org',username:'alpha',country:'US',phone:'+12025550101'}
+ const account=await call(api+'platform&console=1',{version:view.version,type:'create',item})
+ assert(account.temporary)
+ await mongoose.disconnect()
+ await mongoose.connect(mongo.getUri(),{dbName:'testArena'})
+ assert.equal((await call('/api/tenants')).total,2)
+ assert.equal((await call(api+'data&console=1')).network.length,2)
+ cookie=''
+ const login={email:item.email,password:account.temporary}
+ assert((await call(api+'staff',login)).change)
+ assert.equal((await call(api+'staff',{...login,newPassword})).slug,'alpha')
+ await call(api+'data&tenant=wngn',null,401)
+ const admin=await call(api+'data&tenant=alpha')
+ assert(admin.admin)
+ const user={username:'player',name:'Player',email:'player@example.org',team:'new',teamName:'First FC',role:'User',division:'Elite',country:'US',phone:'+12025550102'}
+ const player=await call(api+'account&tenant=alpha',{version:admin.version,type:'create',item:user})
+ cookie=''
+ assert.equal((await call(api+'join',{email:user.email,password:player.temporary,newPassword})).slug,'alpha')
+ await call(api+'hub&tenant=alpha',{type:'chat',item:{text:'Team chat'}})
+ assert.equal((await call(api+'history&tenant=alpha')).messages.at(-1).text,'Team chat')
+ const {state,save}=await import('../lib/store.mjs')
+ const snap=await state()
+ const old=snap.version++
+ assert(await save(old,snap))
+ assert.equal(await save(old,snap),false)
+})

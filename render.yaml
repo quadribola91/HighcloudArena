@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: highcloudinc-arena
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: WNGN_ADMIN_KEY
+        generateValue: true
+      - key: ARENA_FREE_PILOT
+        value: "true"
+      - key: HIGHCLOUD_OWNER_USERNAME
+        value: highcloud
+      - key: HIGHCLOUD_OWNER_EMAIL
+        value: technologies.highcloud@gmail.com
+      - key: HIGHCLOUD_OWNER_COUNTRY
+        value: NG
+      - key: HIGHCLOUD_OWNER_PHONE
+        sync: false
+      - key: HIGHCLOUD_OWNER_PASSWORD
+        sync: false
+

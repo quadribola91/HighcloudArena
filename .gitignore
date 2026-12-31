@@ -1,0 +1,7 @@
+.env*
+.vercel/
+node_modules/
+admin-key.txt
+league.json
+*.tmp
+*.log
