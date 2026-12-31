@@ -161,11 +161,28 @@ test('Arena API with MongoDB',async t=>{
  await hub('subscribe',{cycle:'month'})
  const records=(await data()).hub.personalOrder
  assert.equal(records.status,'Pending')
+ await hub('subscribe',{cycle:'quarter'})
+ await hub('subscribe',{cycle:'year'},409)
+ const mine=(await data()).hub.myRequests
+ assert.equal(mine.filter(x=>x.status==='Pending').length,2)
+ assert(mine.some(x=>x.status==='Approved'&&x.label==='Admin access to records'))
+ const quarter=mine.find(x=>x.cycle==='quarter')
+ cookie=first
+ assert.deepEqual((await data()).hub.myRequests,[])
+ await bill('cancel',{id:quarter.id},409)
+ cookie=second
+ await bill('cancel',{id:quarter.id})
+ assert((await data()).hub.myRequests.some(o=>o.id===quarter.id&&o.status==='Cancelled'))
+ await hub('subscribe',{cycle:'year'})
  cookie=ownerCookie
  await platform('decide',{slug:'alpha',id:records.id,ref:'reports-payment'})
  cookie=second
  assert(Array.isArray((await data()).hub.statsLog))
  cookie=adminCookie
+ await bill('request',{code:'Pro'})
+ await bill('request',{code:'Premium'})
+ await bill('request',{code:'Starter'},400)
+ assert.equal((await data()).office.orders.filter(o=>o.status==='Pending').length,2)
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))

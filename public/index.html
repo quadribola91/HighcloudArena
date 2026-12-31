@@ -211,6 +211,16 @@ dialog[open],.tenantMenu[open]>div,.chatDock[open]>div,#standingsPreview>section
 }
 @media(max-width:350px){#nav.bar:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#nav.bar button:last-child{grid-column:1/-1}}
 </style>
+<style>
+#communityHost{max-width:930px;margin:12px auto;padding:clamp(14px,3vw,28px)}
+#communityHost h1{font-size:clamp(22px,4vw,32px);margin:0 0 6px}
+#communityHost #roomFeed{max-height:none;height:clamp(220px,44dvh,560px);margin:14px 0;background:#f3f7fc;padding:16px;border-radius:16px}
+#communityHost #say{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#say .actions,#communityDraft,#say textarea{grid-column:1/-1}
+#say textarea{margin:0;min-height:62px}
+#roomError{color:#a12839}
+#requests .line{padding:12px 0}#requests .line button{margin-top:6px}
+</style>
 <script>
 let leagues=[]
 let busy=0
@@ -291,8 +301,14 @@ function stepGame(id,step){
  if(step==='score')return ask('Submit friendly score',f.names.map((name,i)=>'<label>'+esc(name)+'<input required type=number min=0 max=99 name='+(i?'b':'a')+'></label>').join(''),v=>sendAction('hub','friendly',{id,step,...v}),'Submit for confirmation')
  sendAction('hub','friendly',{id,step})
 }
-function playerPlan(){
- popup('Plans & billing',billingBadge(d.hub.balance)+'<p>Your prepaid credits · '+(d.me.scanCredits||0)+' · '+(d.me.canPostpay?'Postpaid permitted subject to tenant approval':'Prepaid only')+'</p><p>Community subscriptions are managed by your admin. Pay-as-you-go scans cost '+priceLabel(d.hub.config.unit)+'.</p>'+button('My reports','personalReports()')+button('Contact support','supportBot()'))
+function playerPlan(){if($('modal').open)closePopup();show('Plans & billing')}
+function playerBilling(){
+ return '<h1>Plans & billing</h1>'+requestList(d.hub.myRequests)+'<section>'+billingBadge(d.hub.balance)+'<p>Your prepaid credits · '+(d.me.scanCredits||0)+' · '+(d.me.canPostpay?'Postpaid permitted subject to tenant approval':'Prepaid only')+'</p><p>Community subscriptions are managed by your admin. Pay-as-you-go scans cost '+priceLabel(d.hub.config.unit)+'.</p>'+button('My reports','personalReports()')+button('Contact support','supportBot()')+'</section>'
+}
+function requestList(items=[]){
+ const list=items.filter(o=>['Starter','Pro','Premium','scans','playerStats'].includes(o.code)||!o.code).sort((a,b)=>b.at-a.at)
+ const count=list.filter(o=>o.status==='Pending').length
+ return '<section id=requests>'+row('<h2>Requests</h2>','<strong>'+count+' / 2 pending</strong>')+'<small>'+ (count>=2?'Resolve or cancel a request before submitting another.':'Up to two different requests can be pending at once.')+'</small>'+(list.map(o=>'<div class=line>'+row('<b>'+esc(o.label)+' '+esc(({month:'· Monthly',year:'· Annual',quarter:'· 3 months',half:'· 6 months'})[o.cycle]||'')+'</b>','<b class=tag>'+esc(o.status)+'</b>')+'<small>'+stamp(o.at)+(o.amount!=null||o.usd!=null?' · '+money(o.amount,o.usd):'')+'</small>'+(o.status==='Pending'?action('Cancel request','paymentStatus',o.id,'cancel'):'')+'</div>').join('')||'<p>No requests yet.</p>')+'</section>'
 }
 
 function chooseLogin(){
@@ -449,17 +465,18 @@ function startSocial(){
  setInterval(()=>{if($('roomFeed')&&roomRows.some(x=>x.at<=Date.now()-259200000))drawRoom()},2000)
 }
 function stopRoom(){stream?.close();stream=null}
-function room(){
+function room(){if($('modal').open)closePopup();show('Community chat')}
+function mountRoom(){
  stopRoom()
- popup('Community chat','<small>Only messages since joining · Automatically removed after 72 hours</small><button id=older type=button onclick="refreshRoom(true)">Load older messages</button><div class=bubbles id=roomFeed aria-live=polite></div>'+(d.hub.muted?'<p>Messaging is muted.</p>':'<form id=say>'+mediaTools()+'<textarea aria-label="Community message" name=text required maxlength=1200 rows=2 placeholder="Message everyone in this league"></textarea><button class=cta>Send</button></form>'))
+ $('communityHost').innerHTML='<h1>Community chat</h1>'+'<small>Only messages since joining · Automatically removed after 72 hours</small><button id=older type=button onclick="refreshRoom(true)">Load older messages</button><div class=bubbles id=roomFeed aria-live=polite></div>'+(d.hub.muted?'<p>Messaging is muted.</p>':'<form id=say>'+mediaTools().replace('id=mediaDraft','id=communityDraft')+'<textarea aria-label="Community message" name=text required maxlength=1200 rows=2 placeholder="Message everyone in this league"></textarea><button class=cta>Send</button></form>')+'<p id=roomError role=alert></p>'
  roomRows=d.hub.chat.slice();hasOlder=roomRows.length===40;drawRoom()
  if($('say'))$('say').onsubmit=async e=>{
  e.preventDefault()
  const f=e.target,btn=f.querySelector('.cta');btn.disabled=true
  try{
  await apiCall('/hub',{type:'chat',item:{text:f.elements.text.value,media:attachment}})
- if(f!==$('say'))return;cancelMedia();f.reset();$('error').textContent='';await refreshRoom()
- }catch(err){$('error').textContent=err.message}finally{btn.disabled=false}
+ if(f!==$('say'))return;cancelMedia();f.reset();$('roomError').textContent='';await refreshRoom()
+ }catch(err){if($('roomError'))$('roomError').textContent=err.message}finally{btn.disabled=false}
  }
  refreshRoom()
 }
@@ -479,12 +496,12 @@ async function refreshRoom(older=false){
  try{
  const r=await (older?withSpinner:window.fetch)(endpoint('/history')+(older&&roomRows.length?'&before='+encodeURIComponent(roomRows[0].id):'&size='+Math.max(40,roomRows.length+1)))
  if(box!==$('roomFeed')||seq!==roomRead)return
- if(!r.ok){stopRoom();closePopup();return}
+ if(!r.ok){stopRoom();$('roomError').textContent='Chat unavailable. Refresh to reconnect.';return}
  const v=await r.json()
  if(seq!==roomRead||box!==$('roomFeed'))return
  roomRows=older?[...v.messages,...roomRows]:v.messages
  hasOlder=v.more;drawRoom(older?prior:0)
- }catch{if($('error'))$('error').textContent='Reconnecting to chat…'}
+ }catch{if($('roomError'))$('roomError').textContent='Reconnecting to chat…'}
 }
 async function apiCall(route,body,slug){
  const r=await withSpinner(slug?'/api/league?tenant='+encodeURIComponent(slug)+'&route='+route:endpoint(route),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -506,7 +523,7 @@ function settingsMenu(){
 }
 function dock(){
  const n=d.hub.members.reduce((s,m)=>s+unseen(m),0)
- return '<details class=chatDock><summary aria-label="Open chats" title="Chats"><svg viewBox="0 0 24 24" width=28 fill=none stroke=currentColor stroke-width=1.8><path d="M12 2v4M5 6h14a2 2 0 012 2v9a2 2 0 01-2 2h-9l-5 3v-3a2 2 0 01-2-2V8a2 2 0 012-2zM8 11v3m8-3v3"/></svg><b id=dmCount '+(n?'':'hidden')+'>'+n+'</b></summary><div>'+(d.hub.features.chat?button('Community chat','room()'):'')+((d.me.id==='root'||params.has('manage'))?'':button('Direct messages'+(n?' · '+n:''),'inboxDM()'))+button('Support','supportBot()')+'</div></details>'
+ return '<details class=chatDock><summary aria-label="Open chats" title="Chats"><svg viewBox="0 0 24 24" width=28 fill=none stroke=currentColor stroke-width=1.8><path d="M12 2v4M5 6h14a2 2 0 012 2v9a2 2 0 01-2 2h-9l-5 3v-3a2 2 0 01-2-2V8a2 2 0 012-2zM8 11v3m8-3v3"/></svg><b id=dmCount '+(n?'':'hidden')+'>'+n+'</b></summary><div>'+((d.me.id==='root'||params.has('manage'))?'':button('Direct messages'+(n?' · '+n:''),'inboxDM()'))+button('Support','supportBot()')+'</div></details>'
 }
 
 let targetLeague=''
@@ -787,7 +804,7 @@ function notifyCenter(){
 }
 function markRoom(){
  const el=$('roomFeed')
- if(!el||document.hidden||!$('modal').open||el.scrollHeight-el.clientHeight-el.scrollTop>65)return
+ if(!el||document.hidden||$('modal').open||el.scrollHeight-el.clientHeight-el.scrollTop>65)return
  const at=roomRows.at(-1)?.at
  if(at&&at>seenRoom()){
  try{localStorage.setItem(marker('community'),String(at))}catch{}
@@ -810,7 +827,7 @@ function pauseActivity(){eventsFeed?.close();eventsFeed=null}
 function resumeActivity(){
  if(!d?.me||document.hidden||consoleMode)return
  watchActivity()
- if($('modal').open&&$('roomFeed'))refreshRoom()
+ if($('roomFeed'))refreshRoom()
  else if($('modal').open&&$('privateForm')){
  const member=who($('privateForm').dataset.peer)
  if(member)drawPrivate(member)
@@ -864,15 +881,16 @@ function recordAccess(){
 function recordDecision(id,value){sendAction('hub','recordDecision',{id,enabled:value==='yes'})}
 function personalReports(){
  const h=d.hub,o=h.personalOrder
+
  if(!h.statsLog){
  const intro='<p>See your personal upload history and competition leaders. Statistics are retained while access is inactive. Contact support to arrange payment.</p>'
- if(o?.status==='Pending')popup('Player reports',intro+'<b>Awaiting payment confirmation</b>')
+ if(h.pendingPlayer>=2)popup('Player reports',intro+button('View two pending requests','playerPlan()'))
  else popup('Stats & records',intro+(d.me.recordsRequested?'<p>Admin request pending</p>':button('Request admin access','requestRecords()'))+button('Buy records plan','renewReport()','cta'))
  return
  }
- popup('Player reports',(o?'<p>Access through '+stamp(o.until)+'</p>':'')+(h.pendingPlayer?'<b>Renewal awaiting confirmation</b>':button('Renew subscription','renewReport()','cta'))+historyStats())
+ popup('Player reports',(o?'<p>Access through '+stamp(o.until)+'</p>':'')+(h.pendingPlayer>=2?button('View two pending requests','playerPlan()'):button('Renew subscription','renewReport()','cta'))+historyStats())
 }
-function renewReport(){ask('Records plan','<p>'+esc(d.hub.config.instructions)+' Super Admin confirms your payment manually. Unused time carries over.</p>'+chooseTerm(500),v=>sendAction('hub','subscribe',v),'Request payment verification')}
+function renewReport(){if(d.hub.pendingPlayer>=2)return playerPlan();ask('Records plan','<p>'+esc(d.hub.config.instructions)+' Super Admin confirms your payment manually. Unused time carries over.</p>'+chooseTerm(500),v=>sendAction('hub','subscribe',v),'Request payment verification')}
 function historyStats(){
  const records=d.hub.statsLog
  if(!records)return ''
@@ -967,7 +985,8 @@ function paintPrices(c){
  $('pricing').hidden=false
 }
 function buyTier(code){
- const wallet=d.office.balance.loyalty||0
+ if(d.office.orders.filter(o=>o.status==='Pending'&&['Starter','Pro','Premium','scans'].includes(o.code)).length>=2)return popup('Requests','<p>Two requests are pending. Cancel or resolve one first.</p>')
+ const wallet=Math.max(0,(d.office.balance.loyalty||0)-d.office.orders.filter(o=>o.status==='Pending').reduce((n,o)=>n+(o.redeemed||0),0))
  const c=d.office.config,pack=code==='scans',yearly=!pack&&annualChoice&&c.annual
  ask(pack?'Prepay 100 scans':code+' subscription','<h2>'+priceLabel(pack?100*c.unit:yearly?Math.round(c[code]*1020)/100:c[code])+'</h2><p>'+esc(c.instructions)+'</p><p>Super Admin verifies payments manually. '+(pack?'Allocate these credits to players in Plans & billing.':'A '+(yearly?'year':'month')+' starts after any free trial. Early renewal extends the same plan. Switching tiers replaces the previous plan upon approval. Renew manually.')+'</p>'+(!pack&&!yearly&&wallet?'<label><input type=checkbox name=redeem> Apply '+priceLabel(Math.min(wallet/100,c[code]))+' renewal credit. Net due '+priceLabel(Math.max(0,c[code]-wallet/100))+'</label>':''),v=>sendAction('billing','request',{code,redeem:v.redeem==='on',cycle:yearly?'year':'month'}),'Request payment verification')
 }
@@ -983,16 +1002,16 @@ function billingBadge(b){
 }
 function billingPage(){
  const {config:c,balance:b,orders:list}=d.office
- return '<h1>Plans & billing</h1>'+billingBadge(b)+'<section><h3>Renewal credits · '+priceLabel((b.loyalty||0)/100)+'</h3><p>Earn 2% on verified monthly payments after three paid months. Trial time is excluded. '+(b.eligible?'Eligibility date · '+when(b.eligible)+'. ':'')+'Unused credits roll over. Redeem on monthly renewals.</p></section><section><p>'+esc(c.instructions)+'</p>'+rateNote()+terms(c)+cardsFor(c,true)+'</section><section><h2>Pay as you go</h2><p>No monthly fee. Starter capacity. Every successful scan uses one credit or costs '+priceLabel(c.unit)+'. Applies after your trial or paid term.</p><p>Selected mode · '+esc(b.mode)+' · '+b.credits+' credits · '+b.used+' postpaid scans this month · '+priceLabel(b.due)+' outstanding</p><div class=actions>'+(c.prepaid?button('Choose prepaid',"meterForm('prepaid')")+button('Buy 100 credits · '+priceLabel(100*c.unit),"buyTier('scans')"):'')+(c.postpaid?(b.approved?button('Set postpaid limit',"meterForm('postpaid')"):button('Request postpaid via support','supportBot()')):'')+(b.mode!=='monthly'?button('Stop usage billing',"meterForm('monthly')"):'')+'</div>'+button('Allocate credits & permissions','playerCredits()')+agreementHistory(d.office.agreements)+'</section><section><h2>Invoices & payments</h2>'+orders(list)+'</section>'
+ return '<h1>Plans & billing</h1>'+requestList(list)+billingBadge(b)+'<section><h3>Renewal credits · '+priceLabel((b.loyalty||0)/100)+'</h3><p>Earn 2% on verified monthly payments after three paid months. Trial time is excluded. '+(b.eligible?'Eligibility date · '+when(b.eligible)+'. ':'')+'Unused credits roll over. Redeem on monthly renewals.</p></section><section><p>'+esc(c.instructions)+'</p>'+rateNote()+terms(c)+cardsFor(c,true)+'</section><section><h2>Pay as you go</h2><p>No monthly fee. Starter capacity. Every successful scan uses one credit or costs '+priceLabel(c.unit)+'. Applies after your trial or paid term.</p><p>Selected mode · '+esc(b.mode)+' · '+b.credits+' credits · '+b.used+' postpaid scans this month · '+priceLabel(b.due)+' outstanding</p><div class=actions>'+(c.prepaid?button('Choose prepaid',"meterForm('prepaid')")+button('Buy 100 credits · '+priceLabel(100*c.unit),"buyTier('scans')"):'')+(c.postpaid?(b.approved?button('Set postpaid limit',"meterForm('postpaid')"):button('Request postpaid via support','supportBot()')):'')+(b.mode!=='monthly'?button('Stop usage billing',"meterForm('monthly')"):'')+'</div>'+button('Allocate credits & permissions','playerCredits()')+agreementHistory(d.office.agreements)+'</section><section><h2>Invoices & payments</h2>'+orders(list)+'</section>'
 }
 function panel(title,content){
  return '<details class="tenantMenu controlPanel"><summary>☰ '+title+'</summary><div><div class=panelHead><strong>'+title+'</strong><button type=button onclick="this.closest(\'details\').open=false" aria-label="Close settings">×</button></div>'+content+'</div></details>'
 }
 function ownerPanel(){
- return panel('Control centre','<h4>Communities</h4>'+button('Create community','newTenant()')+button('Plans & records','allRecords()')+button('Archive','archiveHub()')+'<h4>Billing & access</h4>'+button('Pricing, trials & features','chargeSettings()')+button('Invoices & approvals','financeView()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+'<h4>Communication</h4>'+button('Inbox · '+d.inbox.filter(x=>x.status==='Pending').length,'mailbox()')+button('Support messages','inboxView()')+button('Notifications','notifyCenter()')+'<h4>Platform</h4>'+button('Homepage CMS','editHome()')+button('Alerts & permissions','deviceOptions()')+button('Export','exportMenu()')+button('Sign out',"post('/logout',{})"))
+ return panel('Control centre','<h4>Communities</h4>'+button('Create community','newTenant()')+button('Plans & records','allRecords()')+button('Archive','archiveHub()')+'<h4>Billing & access</h4>'+button('Pricing, trials & features','chargeSettings()')+button('Requests & payments','financeView()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+'<h4>Communication</h4>'+button('Inbox · '+d.inbox.filter(x=>x.status==='Pending').length,'mailbox()')+button('Support messages','inboxView()')+button('Notifications','notifyCenter()')+'<h4>Platform</h4>'+button('Homepage CMS','editHome()')+button('Alerts & permissions','deviceOptions()')+button('Export','exportMenu()')+button('Sign out',"post('/logout',{})"))
 }
 function financeView(){
- popup('Billing queue',d.network.map(t=>'<h3>'+esc(t.name)+'</h3>'+orders(t.orders,t.slug)).join(''))
+ popup('Plans & billing · Requests',d.network.map(t=>'<h3>'+esc(t.name)+'</h3>'+orders(t.orders.filter(o=>o.status==='Pending'),t.slug)+'<details><summary>Request history</summary>'+orders(t.orders.filter(o=>o.status!=='Pending'),t.slug)+'</details>').join(''))
 }
 function platformPage(){
  const list=d.network,all=list.flatMap(t=>t.orders),paid=all.filter(o=>o.status==='Approved'&&o.method==='Manual')
@@ -1035,7 +1054,7 @@ const ratio=(n,total)=>total?(100*n/total).toFixed(1)+'%':'—'
 return '<h1>Advanced reports</h1><div class="cards metrics">'+[['Match completion',ratio(sum('played'),sum('total'))],['Goals per game',sum('played')?(sum('goals')/sum('played')).toFixed(2):'—'],['Disputes per fixture',ratio(sum('disputes'),sum('total'))]].map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><section><h2>Competition comparison</h2><table><tr>'+['Competition','Played','Goals','Home wins','Draws','Away wins','Confirmed','Scan matches','Disputes'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+a.map(r=>'<tr>'+[esc(r.title),r.played+'/'+r.total,r.goals,r.home,r.draws,r.played-r.home-r.draws,r.confirmed,r.verified,r.disputes].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><p>Includes active and archived competitions across league and cup matches. Confirmed counts opponent approvals. Scan matches count reports whose score matched a screenshot.</p></section>'
 }
 let d,tab=params.has('dashboard')?'Dashboard':'Overview',div='Elite',stats,played,upcoming,news,team
-const pages=['Overview','Standings','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','News','Tournament','Rules','Competitions']
+const pages=['Overview','Community chat','Standings','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','News','Tournament','Rules','Competitions']
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const button=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>',go=(p,label=p,cls='link')=>button(label,"show('"+p+"')",cls)
 
@@ -1079,9 +1098,11 @@ function mediaTools(){
  return '<div class=actions>'+['camera','microphone','location','settings'].map((k,i)=>'<button type=button onclick="'+(i===3?'deviceOptions()':"captureMedia('"+k+"')")+'">'+['Photo','Voice note','Location','Permissions'][i]+'</button>').join('')+'</div><div id=mediaDraft></div>'
 }
 function halt(){clearTimeout(stopTimer);if(recorder?.state==='recording')recorder.stop();recorder=null;hardware?.getTracks().forEach(t=>t.stop());hardware=null}
+function mediaDraftBox(){return $('modal').open?$('mediaDraft'):$('communityDraft')}
+function mediaError(){return $('modal').open?$('error'):$('roomError')}
 function cancelMedia(){
  generation++;halt();attachment=null
- const box=$('mediaDraft')
+ const box=mediaDraftBox()
  if(box){box.innerHTML='';box.closest('form').elements.text.required=true}
 }
 function mediaView(m,url){
@@ -1093,20 +1114,20 @@ function chatBubble(x,...args){return bubble(...args).slice(0,-6)+mediaView(x.me
 const discard='<button type=button onclick="cancelMedia()">Remove</button>'
 function previewMedia(m){
  halt()
- const box=$('mediaDraft')
+ const box=mediaDraftBox()
  if(!box)return
- if(m.file?.length>1500000){cancelMedia();$('error').textContent='Attachment too large. Try a shorter recording.';return}
+ if(m.file?.length>1500000){cancelMedia();mediaError().textContent='Attachment too large. Try a shorter recording.';return}
  attachment=m;box.closest('form').elements.text.required=false
  box.innerHTML=mediaView(m,m.file)+'<small>Preview · Only shared when you send</small>'+discard
 }
 async function captureMedia(k){
  const prefs=devicePrefs()
- if(prefs[k]===false){$('error').textContent='Enable '+k+' in Permissions first.';return}
+ if(prefs[k]===false){mediaError().textContent='Enable '+k+' in Permissions first.';return}
  if(!prefs[k]&&!confirm('Use your '+k+' for this attachment?'))return
  cancelMedia()
- const seq=generation,box=$('mediaDraft'),valid=()=>seq===generation&&box===$('mediaDraft')&&$('modal').open
- $('error').textContent='';box.innerHTML='Waiting for device… '+discard
- const fail=()=>{if(valid()){cancelMedia();$('error').textContent='Device unavailable. Check browser permissions or send text instead.'}}
+ const seq=generation,box=mediaDraftBox(),valid=()=>seq===generation&&box===mediaDraftBox()&&box?.isConnected
+ mediaError().textContent='';box.innerHTML='Waiting for device… '+discard
+ const fail=()=>{if(valid()){cancelMedia();mediaError().textContent='Device unavailable. Check browser permissions or send text instead.'}}
  try{
  if(k==='location'){
  navigator.geolocation.getCurrentPosition(({coords:c})=>{if(valid())previewMedia({kind:k,lat:+c.latitude.toFixed(3),lon:+c.longitude.toFixed(3)})},fail,{timeout:12000});return
@@ -1133,7 +1154,7 @@ async function captureMedia(k){
  }catch{fail()}
 }
 function snap(){
- const v=$('mediaDraft').querySelector('video'),c=document.createElement('canvas')
+ const v=mediaDraftBox().querySelector('video'),c=document.createElement('canvas')
  if(!v.videoWidth)return
  const ratio=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight))
  c.width=v.videoWidth*ratio;c.height=v.videoHeight*ratio;c.getContext('2d').drawImage(v,0,0,c.width,c.height)
@@ -1183,7 +1204,7 @@ function saveDay(key){
 }
 function show(p,remember=true){if(remember&&tab!==p){if(pageStack.length>=40)pageStack.shift();pageStack.push({tab,div,y:window.scrollY})}tab=p;try{localStorage.setItem(marker('page'),p)}catch{}render();const page=$('app');page?.classList?.remove?.('pageIn');void page?.offsetWidth;page?.classList?.add?.('pageIn');window.scrollTo(0,0)}
 async function load(force=true){let r=await (force?withSpinner:window.fetch)(endpoint('/data')),v=await r.json();if(r.status===401){locked(v.name);return}if(!r.ok){$('app').textContent=String(v);return}if(!force&&d?.me&&v.me?.id!==d.me.id){location.reload();return}if(!force&&v.version<d?.version)return;if(d?.me&&!!d.limited!==!!v.limited){$('modal').close();pauseActivity();stopRoom();clearInterval(heartbeat);heartbeat=0;tab='Friendlies';d=v;render();return}
-if(!force&&!v.limited)alertChanges(v);if(!force&&$('modal').open&&$('roomFeed')&&v.version>d.version&&v.hub?.features.chat&&d.hub.muted===v.hub.muted){d=v;render();refreshRoom();return}
+if(!force&&!v.limited)alertChanges(v);if(!force&&$('roomFeed')&&!$('modal').open&&v.hub?.features.chat&&d.hub.muted===v.hub.muted){const changed=d.version!==v.version;d=v;updateBadges();if(changed)refreshRoom();return}
 if(!force&&$('modal').open&&d?.version!==v.version&&($('privateForm')||$('peopleList'))){
  const id=$('privateForm')?.dataset.peer
  d=v;render()
@@ -1234,9 +1255,10 @@ function limitedPage(){
  $('nav').hidden=true
  $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings','<h4>Community</h4>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Plans & billing','playerPlan()')+button('Export my personal data','personalFile()'))+button('Support & WhatsApp','supportBot()')+button('Sign out',"post('/logout',{})"))
  const records=d.admin&&d.catalog.active.length?'<section><h3>Archive past competitions</h3>'+d.catalog.active.map(e=>row(esc(e.title),action('Archive','legacyArchive',e.id,''))).join('')+'</section>':''
- $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.hub.arcade?button('Quick games','gameLobby()'):'')+(d.admin&&tab==='Plans & billing'?billingPage():friendlyList()+records)
+ $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.hub.arcade?button('Quick games','gameLobby()'):'')+(tab==='Plans & billing'?(d.admin?billingPage():playerBilling()):friendlyList()+records)
 }
 function render(){
+if($('communityHost')&&!$('modal').open)cancelMedia()
 if(!fx){fx={code:'USD',rate:1};window.fetch(endpoint('/currency')).then(r=>r.json()).then(v=>{if(v?.code&&d&&!d.locked){fx=v;render()}}).catch(()=>{})}
 if(d.limited)return limitedPage()
 if(consoleMode){
@@ -1247,7 +1269,7 @@ if(consoleMode){
  return
 }
 $('ownerLink').innerHTML=((d.me.id==='root'||params.has('manage'))?'<a href="/?console=1" style="color:white">Platform console</a> · ':'')+'Tenant ID · '+esc(tenantSlug)+(d.admin?' '+button('Export','exportMenu()'):'')
-if(!d.admin&&['Plans & billing','Advanced reports','HighCloudInc Arena'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
+if(!d.admin&&['Advanced reports','HighCloudInc Arena'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
 document.body.classList.toggle('otherTenant',d.catalog.slug!=='wngn')
 calculate()
 if(!window.restoredPage){window.restoredPage=true;try{const saved=localStorage.getItem(marker('page'));if([...pages,'Dashboard','Plans & billing','Advanced reports'].includes(saved)&&!params.has('event')&&!params.has('reports'))tab=saved}catch{}}startSocial()
@@ -1256,13 +1278,15 @@ if(tab==='Dashboard'&&!d.me)tab='Overview'
 let s=d.settings[0],n=news[0],results=played.slice().reverse()
 document.title=s.name+' | HighCloudInc Arena'
 $('brand').innerHTML='<strong><span class=crest></span><span>'+esc(d.hub.theme?.brand||s.name)+'<small>Gaming Community</small></span></strong>'+activityStrip()+'<div class=actions>'+(d.me?.role==='User'&&!d.catalog.closed?button('↑ Upload result','chooseFixture()','cta'):'')+settingsMenu()+'</div>'
-$('nav').innerHTML=pages.map(p=>go(p,p,p===tab?'selected':'')).join('')
+if(tab==='Community chat'&&!d.hub.features.chat)tab='Overview'
+$('nav').innerHTML=pages.filter(p=>p!=='Community chat'||d.hub.features.chat).map(p=>go(p,p,p===tab?'selected':'')).join('')
 let html=row('<h1>'+tab+'</h1>',edit(({Teams:'teams',News:'news',Fixtures:'matches',Tournament:'matches',Results:'matches',Rules:'settings'})[tab]||'',tab==='Rules'?'1':'',tab==='Rules'?'Edit rules':'+ Add'))
 if(!['Teams','News','Fixtures','Tournament','Results','Rules'].includes(tab))html='<h1>'+tab+'</h1>'
 switch(tab){
+case 'Community chat':html='<section id=communityHost></section>';break
 case 'Friendlies':html=friendlyList();break
 case 'Competitions':html=competitions();break
-case 'Plans & billing':html=billingPage();break
+case 'Plans & billing':html=d.admin?billingPage():playerBilling();break
 case 'HighCloudInc Arena':html=platformPage();break
 case 'Advanced reports':html=analyticsPage()+historyStats();break
 case 'Dashboard':html=dashboard();break
@@ -1286,7 +1310,9 @@ html+='</div>'
 if(tab==='Records')for(let [title,fn] of [['Biggest win',m=>Math.abs(m.a-m.b)],['Highest scoring match',m=>m.a+m.b]]){
 let max=Math.max(...league.map(fn));html+='<section><h3>'+title+'</h3>'+games(league.filter(m=>fn(m)===max&&(title!=='Biggest win'||max>0)))+'</section>'}
 }
-$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+billingBadge(d.hub.balance)+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html}
+$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+billingBadge(d.hub.balance)+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html
+if(tab==='Community chat')mountRoom()
+}
 const pageStack=[],dialogs=[]
 if(params.get('from')==='list'){
  try{const saved=sessionStorage.getItem('hc.events.'+tenantSlug);if(saved)filters=JSON.parse(saved)}catch{}
@@ -1528,12 +1554,12 @@ $('modal').close()
 if(response.checkout){location.href=response.checkout;return}
 if(response.event){location.href=base+'&event='+response.event+'&from=list';return}
 if(url==='/login')tab='Dashboard'
-if(url==='/billing')tab='Plans & billing'
+if(url==='/billing'||url==='/hub'&&['subscribe','recordRequest'].includes(obj.type))tab='Plans & billing'
 if(url==='/competition')tab='Competitions'
 if(url==='/save'&&obj.type==='teams'&&!obj.remove)tab='Teams'
 await load()
 if(url==='/hub'&&obj.type==='replyJoin')joinInbox()
-if(url==='/hub'&&obj.type==='moderate')room()
+
 if(url==='/hub'&&['mute','friend'].includes(obj.type))people(obj.item.action==='accept'?'friends':'all')
 if(url==='/hub'&&obj.type==='direct')direct(obj.item.id)
 if(url==='/hub'&&['chat','support'].includes(obj.type))messages(obj.type)
