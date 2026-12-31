@@ -21,37 +21,10 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 </div>
 <div class=stage><div class="intro wrap">
 <div class=copy>
-<div class=kicker><i></i> Gaming management</div>
-<h1>Game <span>together.</span></h1>
-<p>One home for your gaming community.</p>
-<div class=buttons><button type=button class=hcbtn onclick="joinLeague()">Join your league <span>→</span></button><button class="hcbtn plain" onclick="contactAdmin()">Become an admin</button></div>
+<h1><span>Game</span> <span>together.</span></h1>
+<div class=buttons><button id=joinHero type=button class=hcbtn onclick="targetLeague='';joinLeague(false)">Join your league</button><button id=adminHero type=button class="hcbtn plain" onclick="contactAdmin()">Become an admin</button></div>
 </div>
-<div class=preview><video class=arenaFilm src="/rush.mp4" aria-label="Neon racing game preview" muted playsinline loop controls preload=metadata></video></div></div></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="wrap reel"><div><div class=kicker>ARCADE PREVIEW</div><h2>Between matches</h2><p>Watch Orbit in motion, then meet the community for your next challenge.</p></div><video class=arenaFilm muted playsinline loop controls preload=metadata aria-label="Orbit arcade animation" src="/orbit.mp4"></video></div>
+<div class=preview><img src="/controller.webp" width=1586 height=992 alt="Graphite gaming controller under blue studio lights" fetchpriority=high></div></div></div>
 <div class="wrap steps" id=how>
 <div><b>01</b><h3>Set up your league</h3><p>Invite your players.</p></div>
 <div><b>02</b><h3>Scan the score</h3><p>Upload a screenshot.</p></div>
@@ -220,6 +193,31 @@ dialog[open],.tenantMenu[open]>div,.chatDock[open]>div,#standingsPreview>section
 #say textarea{margin:0;min-height:62px}
 #roomError{color:#a12839}
 #requests .line{padding:12px 0}#requests .line button{margin-top:6px}
+</style>
+<style>
+#hc .stage{background:#020b22;border:0;overflow:hidden}
+#hc .intro{width:min(1440px,96%);grid-template-columns:43% 57%;padding:0;gap:0}
+#hc .intro .copy{position:relative;z-index:1;padding:42px 0 42px max(3vw,calc((100% - 470px)/2))}
+#hc .intro h1{font-size:clamp(58px,7.35vw,110px);letter-spacing:-.069em;line-height:.98;margin:0 0 34px;color:white}
+#hc .intro h1 span{display:block;color:inherit}
+#hc .intro h1 span+span{color:#8fc7ff}
+#hc .preview{width:100%;max-width:none;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 93%,transparent)}
+#hc .preview img{display:block;width:100%;height:auto}
+#hc .intro .buttons{gap:12px;margin:0}
+#hc .intro .hcbtn{font-size:clamp(14px,1.14vw,17px);padding:15px clamp(14px,1.55vw,24px);color:#fff;background:#2459ea}
+#hc .intro .plain{border:1px solid #8596ba;background:#0a1735}
+#hc .intro .plain:hover{background:#16294c}
+#hc .intro button:focus-visible{outline:3px solid white;outline-offset:4px}
+@media(max-width:900px){
+#hc .intro{width:100%;grid-template-columns:1fr}
+#hc .intro .copy{padding:34px 12px 6px}
+#hc .intro h1{font-size:clamp(32px,9vw,68px);margin:0 0 23px}
+#hc .intro h1 span{display:inline}
+#hc .intro .buttons{gap:8px}
+#hc .intro .hcbtn{flex:0 1 auto;padding:13px 12px;font-size:clamp(13px,3.5vw,16px)}
+#hc .preview{max-width:650px;mask-image:linear-gradient(transparent,#000 13%,#000 90%,transparent)}
+}
+@media(max-width:350px){#hc .intro .hcbtn{width:90%}}
 </style>
 <script>
 let leagues=[]
@@ -851,17 +849,24 @@ function branding(){
  const t=d.hub.theme||{}
  ask('League appearance','<label>Home headline<input name=headline maxlength=72 value="'+esc(t.headline||'')+'"></label><label>Welcome message<textarea name=welcome maxlength=350>'+esc(t.welcome||'')+'</textarea></label><label>Homepage layout<select name=layout><option value=full>Full</option><option value=compact '+(t.layout==='compact'?'selected':'')+'>Compact</option></select></label><label>Brand label<input name=brand maxlength=45 value="'+esc(t.brand||d.settings[0].name)+'"></label><label>Primary colour<input type=color name=color value="'+esc(t.color||'#1951cf')+'"></label><label>Header colour<input type=color name=secondary value="'+esc(t.secondary||'#102348')+'"></label>',v=>sendAction('hub','theme',v),'Save theme')
 }
+// Permanent CMS keys. Older layouts used a page-wide text index.
+const copyGroups=[[".links a",[2,3,82,4]],[".copy h1 span",[80,81]],["#how h3",[13,16,19]],["#how p",[83,84,85]],["#communities .kicker,#communities h2,#communities p,#communities button,#communities h3",[21,22,23,24,25,26]],["#contact .endgrid p,#contact .endgrid h3,#contact .endgrid a,#contact .endgrid button",[60,61,62,63,64,65,66,67,68,70,71]],["#contact .hcbar a",[74,75]]]
 function cmsNodes(){
- const w=document.createTreeWalker($('hc'),NodeFilter.SHOW_TEXT),list=[]
- while(w.nextNode()){
- const n=w.currentNode
- if(n.nodeValue.trim()&&!n.parentElement.closest('script,style,svg,#pricing,.termSwitch,#directory,#preview,#subscription,#year'))list.push(n)
+ const root=$('hc'),list=[]
+ for(const [selector,keys] of copyGroups){
+ const nodes=root.querySelectorAll(selector)
+ if(nodes.length!==keys.length)continue
+ nodes.forEach((node,i)=>list.push({node,key:'c'+keys[i],limit:keys[i]===80||keys[i]===81?18:750}))
  }
  return list
 }
+function publishedText(h,{node,key,limit}){
+ const value=h.copy?.[key]?.trim()
+ return value&&value.length<=limit?value:node.textContent.trim()
+}
 function editHome(){
  const h=d.home
- popup('Homepage editor','<form id=editorHome><label>WhatsApp support number<input type=tel name=wa value="'+esc(h.wa??'+2349058824643')+'" placeholder="+2349058824643"></label><small>Include the country code. Leave blank to hide WhatsApp. This is separate from the public phone number.</small><label>Accent colour<input type=color name=accent value="'+esc(h.accent)+'"></label>'+[['chat','Community chat'],['clips','Screen recordings']].map(([key,label])=>'<label><input style="width:auto" name="'+key+'" type=checkbox '+(h[key]?'checked':'')+'> '+label+'</label>').join('')+'<p>Edit public copy below. Plan prices and limits in billing are managed separately. Every publication saves the previous version.</p>'+cmsNodes().map((n,i)=>n.parentElement.closest('.price,[data-price]')?'':'<label>'+esc(n.nodeValue.trim().slice(0,58))+'<textarea rows=2 maxlength=750 name=c'+i+'>'+esc(!h.schema&&n.parentElement.closest('#pricing')?n.nodeValue.trim():h.copy['c'+i]??n.nodeValue.trim())+'</textarea></label>').join('')+'<button class=cta>Publish homepage</button></form>')
+ popup('Homepage editor','<form id=editorHome><label>WhatsApp support number<input type=tel name=wa value="'+esc(h.wa??'+2349058824643')+'" placeholder="+2349058824643"></label><small>Include the country code. Leave blank to hide WhatsApp. This is separate from the public phone number.</small><label>Accent colour<input type=color name=accent value="'+esc(h.accent)+'"></label>'+[['chat','Community chat'],['clips','Screen recordings']].map(([key,label])=>'<label><input style="width:auto" name="'+key+'" type=checkbox '+(h[key]?'checked':'')+'> '+label+'</label>').join('')+'<p>Edit public copy below. Plan prices and limits in billing are managed separately. Every publication saves the previous version.</p>'+cmsNodes().map(field=>'<label>'+esc(field.node.textContent.trim().slice(0,58))+'<textarea rows=2 maxlength="'+field.limit+'" name="'+field.key+'">'+esc(publishedText(h,field))+'</textarea></label>').join('')+'<button class=cta>Publish homepage</button></form>')
  $('editorHome').onsubmit=e=>{e.preventDefault();const {wa,accent,chat,clips,...copy}=Object.fromEntries(new FormData(e.target));sendAction('platform','publish',{wa,accent,chat:!!chat,clips:!!clips,copy})}
 }
 function homeSetup(){
@@ -870,7 +875,7 @@ function homeSetup(){
  if(h.pricing)paintPrices(h.pricing)
  if(!h.copy)return
  document.documentElement.style.setProperty('--accent',h.accent)
- nodes.forEach((n,i)=>{if(!n.parentElement.closest('.word,#pricing')&&Object.hasOwn(h.copy,'c'+i)&&(!n.parentElement.closest('#pricing')||n.parentElement.matches('#pricing h2,#pricing .kicker')||h.schema===10&&!n.parentElement.closest('[data-price],.price')&&!h.copy['c'+i].includes('₦')))n.nodeValue=' '+h.copy['c'+i]+' '})
+ nodes.forEach(field=>{field.node.textContent=publishedText(h,field)})
  }).catch(()=>{})
 }
 function requestRecords(){sendAction('hub','recordRequest',{})}
@@ -1584,7 +1589,7 @@ const emailField=(a={})=>'<label>Username<input required name=username pattern="
 const identityFields='<label>Email address<input type=email required autocomplete=email name=email></label>'
 const loginFields=()=>identityFields+'<label>Password<input required type=password autocomplete=current-password name=password maxlength=128></label>'
 function joinLeague(staff=false){if(staff)targetLeague=''
-popup(staff?'Admin sign in':'Join your league','<form id=joinBox>'+loginFields()+'<button class=cta>Sign in →</button></form><div class=actions>'+button('Create account','signup()')+button('Forgot password?','emailLogin('+staff+')')+'</div>')
+popup(staff?'Admin sign in':'Sign in to your league','<form id=joinBox>'+loginFields()+'<button class=cta>Sign in →</button></form><div class=actions>'+button('Create account','signup()')+button('Forgot password?','emailLogin('+staff+')')+'</div>')
 $('joinBox').onsubmit=e=>{e.preventDefault();post(staff?'/staff':'/join',{...Object.fromEntries(new FormData(e.target)),expected:params.get('tenant')||''})}
 $('joinBox').elements.email.focus()
 }
@@ -1656,8 +1661,9 @@ async function reachOut(route,f,status){
  }catch(e){status.textContent=e.message}finally{btn.disabled=false}
 }
 function contactAdmin(plan){
- popup('Apply to manage a community','<p>Open worldwide. We review each application and check your authority before issuing access.</p><form id=contactBox>'+field('name','Full name')+identityFields+field('phone','International phone number','type=tel placeholder="+234…"')+field('community','Community name')+field('platform','Gaming platform and games')+'<label>Public community URL<input required type=url name=url placeholder="https://" maxlength=350></label><label>How can we verify your admin role? Include member count and your public handle.<textarea required minlength=25 name=message rows=4 maxlength=1500></textarea></label><label><input type=checkbox required name=authorized> I am authorised to manage this community.</label><button class=cta>Submit for review</button></form>')
+ popup('Become an admin','<p>Tell us about your community for review.</p><form id=contactBox>'+field('name','Full name')+identityFields+field('phone','International phone number','type=tel placeholder="+234…"')+field('community','Community name')+field('platform','Gaming platform and games')+'<label>Public community URL<input required type=url name=url placeholder="https://" maxlength=350></label><label>How can we verify your admin role? Include member count and your public handle.<textarea required minlength=25 name=message rows=4 maxlength=1500></textarea></label><label><input type=checkbox required name=authorized> I am authorised to manage this community.</label><button class=cta>Submit application</button></form>')
  if(plan)$('contactBox').elements.message.value='Please set up a new community on '+plan+'. My league name is '
+ $('contactBox').elements.name.focus()
  $('contactBox').onsubmit=e=>{e.preventDefault();reachOut('contact',e.target,$('error'))}
 }
 function landing(){homeSetup()
