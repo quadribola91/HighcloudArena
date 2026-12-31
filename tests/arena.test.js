@@ -97,8 +97,68 @@ test('Arena API with MongoDB',async t=>{
  assert.equal((await data()).hub.plan,'Pro')
  assert((await data()).office.analytics)
  await call(api+'contact',{confirmed:true,authorized:'on',phone:'+12025550105',name:'Test Admin',email:'contact@example.org',platform:'Discord',url:'https://example.org',community:'Gaming',message:'I manage this public gaming group.'})
+ const {terms,defaults}=await import('../lib/commerce.mjs')
+ cookie=ownerCookie
+ await platform('configure',{...defaults,ProPlayers:55})
+ cookie=adminCookie
+ assert.equal((await data()).office.limits.players,55)
+ const trial=await state(),alpha=trial.tenants.find(x=>x.slug==='alpha')
+ assert(Math.abs(alpha.trialEnd-Date.now()-60*86400000)<120000)
+ alpha.trialEnd=Date.now()-1000
+ const revision=trial.version++
+ assert(await save(revision,trial))
+ assert((await data()).office.balance.locked)
+ assert.equal((await data()).matches,undefined)
+ assert.equal((await data()).office.analytics,null)
+ assert.deepEqual((await call(api+'standings&tenant=alpha')).tables,[])
+ await call(api+'personal&tenant=alpha',null,402)
+ cookie=second
+ assert.equal((await call(api+'personal&tenant=alpha')).email,other.email)
+ assert((await data()).limited)
+ await hub('friendly',{step:'invite',peer:(await data()).hub.members.find(x=>x.id!==peer&&x.role==='User').id,date:new Date(Date.now()+3600000).toISOString()})
+ cookie=adminCookie
+ await hub('chat',{text:'Blocked'},402)
+ await hub('support',{text:'Renewal help'})
+ const bill=async(type,item,status)=>call(api+'billing&tenant=alpha',{version:(await data()).version,type,item},status)
+ await bill('request',{mode:'meter',model:'prepaid'},400)
+ await bill('request',{mode:'meter',model:'prepaid',accepted:'on',signature:'Alpha Admin',agreement:terms(alpha,defaults,'prepaid',0)})
+ await bill('request',{code:'scans',usd:0})
+ const pack=(await data()).office.orders[0]
+ assert.equal(pack.usd,1)
+ cookie=ownerCookie
+ await platform('decide',{slug:'alpha',id:pack.id,ref:'pack-test'})
+ cookie=adminCookie
+ assert.equal((await data()).office.balance.state,'Pay as you go')
+ await bill('allocate',{id:peer,credits:101},400)
+ await bill('allocate',{id:peer,credits:4})
+ assert.equal((await data()).office.balance.unassigned,96)
+ cookie=second
+ assert.equal((await data()).allowance.remaining,4)
+ await bill('allocate',{id:peer,credits:1},403)
+ cookie=adminCookie
+ await bill('request',{code:'Starter'})
+ const sub=(await data()).office.orders[0]
+ cookie=ownerCookie
+ await platform('decide',{slug:'alpha',id:sub.id,ref:'pack-test'},409)
+ await platform('decide',{slug:'alpha',id:sub.id,ref:'monthly-test'})
+ cookie=adminCookie
+ assert.equal((await data()).office.balance.state,'Subscribed')
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))
  assert.equal(await save(old,snap),false)
+ const {archiveInactive}=await import('../lib/store.mjs')
+ const stale=await state()
+ for(const t of stale.tenants)t.trialEnd=1
+ const before=stale.version++
+ await save(before,stale)
+ const collection=mongoose.connection.db.collection('tenants')
+ await collection.updateMany({},{$set:{lastActive:Date.UTC(2020,0,1)}})
+ await archiveInactive()
+ assert.equal((await call('/api/tenants')).total,1)
+ cookie=ownerCookie
+ assert.equal((await call(api+'data&console=1')).archives[0]._id,'wngn')
+ await platform('recoverTenant',{slug:'wngn'})
+ assert.equal((await call('/api/tenants')).total,2)
+ assert.equal((await call(api+'data&console=1')).archives.length,0)
 })

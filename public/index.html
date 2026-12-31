@@ -16,7 +16,7 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 <div id="hc" hidden>
 <div class="hcbar wrap">
 <a class=word href="/" aria-label="HighCloudInc Arena home"><svg width="43" height="38" viewBox="0 0 46 40" aria-hidden="true"><path fill="#2758ed" d="M1 35 13 5h10L11 35zm21 0L34 5h10L32 35z"/><path fill="#1fb99a" d="M10 24l4-9h23l-4 9z"/></svg>HighCloudInc <span>Arena</span></a>
-<div class=links><a href="#how">How it works</a><a href="#communities">Communities</a><a href="#contact">Contact</a></div>
+<div class=links><a href="#how">How it works</a><a href="#communities">Communities</a><a href="#pricing">Plans</a><a href="#contact">Contact</a></div>
 <button class="hcbtn dark" style="padding:12px;border-radius:50%;border:0" aria-label="Sign in" title="Sign in" onclick="chooseLogin()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></button>
 </div>
 <div class=stage><div class="intro wrap">
@@ -63,8 +63,8 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 <form id=findLeague style="display:flex;gap:10px;max-width:610px;margin:22px 0"><input aria-label="Tenant ID" name=code required maxlength=40 placeholder="Tenant ID, e.g. wngn" style="min-width:0;flex:1;margin:0"><button class=hcbtn>Search</button></form>
 <div id=standingsPreview aria-live=polite></div><h3>Top leagues</h3><p>By completed league matches in active competitions</p><div id=directory></div>
 </div>
-<div hidden id=pricing><div class="wrap block"><div class=kicker>Community plans</div><h2>One subscription for your league</h2><p>Admins manage billing. Players join free and each gets a monthly screenshot allowance. Player reports cost <b data-price=500>US$0.36 / month</b>.</p><small>USD prices · Annual subscriptions save 15%.</small><div class=termSwitch><button data-term=month aria-pressed=true onclick="priceSwitch(false)">Monthly</button><button data-term=year aria-pressed=false onclick="priceSwitch(true)">Annual · Save 15%</button></div>
-<div class=tiers><div><h3>Starter</h3><div class=price>Free <span>during launch</span></div><p>Normally US$2.15 per month · Five archives</p><ul><li>1 admin seat</li><li>3 active competitions</li><li>20 players</li><li>30 scans per player each month</li></ul><button class="hcbtn plain" onclick="selectPlan('Starter')">Select your plan →</button></div><div><h3>Pro</h3><div class=price><span data-price=5000>US$3.58 / month</span></div><p>Full history and advanced reports</p><ul><li>3 admin seats</li><li>10 active competitions</li><li>50 players</li><li>150 scans per player each month</li></ul><button class="hcbtn plain" onclick="selectPlan('Pro')">Select your plan →</button></div><div><h3>Premium</h3><div class=price><span data-price=10000>US$7.16 / month</span></div><p>Full history and advanced reports</p><ul><li>5 admin seats</li><li>Unlimited active competitions</li><li>Unlimited players</li><li>Unlimited screenshot scans</li></ul><button class="hcbtn plain" onclick="selectPlan('Premium')">Select your plan →</button></div></div></div></div>
+<div hidden id=pricing></div>
+
 <style>
 #hc .end{background:#101f40;color:white;margin-top:36px;padding:52px 0 22px}
 #hc .endgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:44px}
@@ -171,6 +171,18 @@ dialog[open],.tenantMenu[open]>div,.chatDock[open]>div,#standingsPreview>section
 @media(max-width:610px){#brand .actions{margin-left:auto;flex-wrap:wrap}#brand .activityStrip{gap:10px}#hc .word span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><div hidden id=spinner role=status aria-label="Loading"></div><dialog id=modal></dialog>
+<style>
+.arenaTiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:18px 0}
+.arenaTiers article{display:flex;flex-direction:column;gap:5px;padding:24px;border:1px solid #d9e5f4;border-radius:20px;background:white;color:#13284d;box-shadow:0 12px 30px #082b6010}
+.arenaTiers article:nth-child(2){border:2px solid #3167da;background:linear-gradient(155deg,#ebf3ff,#fff)}
+.arenaTiers strong{font-size:1.4rem}.arenaTiers h3{margin:6px 0}.arenaTiers button{margin-top:auto}
+.billState{padding:14px 18px;border-radius:14px;background:#e5f7f1;color:#075645;margin:12px 0}.billState strong{margin-right:10px}.attention{background:#fff0e0;color:#862f09}
+.commandHero{border-radius:24px;background:radial-gradient(circle at 90% 10%,#2477ac,transparent 42%),linear-gradient(112deg,#0e2040,#163f85);padding:clamp(20px,4vw,42px);color:white}.commandHero h1,.commandHero small{color:white}.commandHero button{background:white;color:#13346b}
+#brand .controlPanel>div{position:fixed;inset:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(365px,95vw);box-sizing:border-box;padding:22px 22px 80px;border-radius:18px 0 0 18px;z-index:1000;background:#fff;box-shadow:-12px 0 60px #10254829;animation:slideIn .2s ease-out;overflow-y:auto;color:#11284c}
+.controlPanel h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#587092;margin:20px 10px 6px;border-top:1px solid #e7edf6;padding-top:16px}.panelHead{display:flex;justify-content:space-between;align-items:center;font-size:20px}#brand .panelHead button{width:auto;font-size:24px}
+@keyframes slideIn{from{transform:translateX(45px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#brand .controlPanel>div{animation:none}}
+</style>
 <script>
 let leagues=[]
 let busy=0
@@ -212,7 +224,7 @@ function appoint(){
  ask('Appoint a Super Admin','<p>This grants access to every tenant, reports, inbox and account management. Use a separate, unique account.</p>'+field('name','Full name')+emailField(),v=>sendAction('platform','deputy',v),'Grant platform access')
 }
 function planChoice(slug){
- ask('Assign community plan','<p>Applies immediately until reassigned. No payment is collected. A downgrade can restrict extra admin seats.</p><select name=plan>'+['Starter','Pro','Premium'].map(p=>'<option '+(d.network.find(t=>t.slug===slug).limits.plan===p?'selected':'')+'>'+p+'</option>').join('')+'</select>',v=>sendAction('platform','plan',{slug,...v}),'Apply plan')
+ ask('Assign community plan','<p>Changes current tier limits without extending paid access. Pay-as-you-go uses Starter limits. No payment is collected. A downgrade can restrict extra admin seats.</p><select name=plan>'+['Starter','Pro','Premium'].map(p=>'<option '+(d.network.find(t=>t.slug===slug).limits.plan===p?'selected':'')+'>'+p+'</option>').join('')+'</select>',v=>sendAction('platform','plan',{slug,...v}),'Apply plan')
 }
 function bars(rows){
  const max=Math.max(1,...rows.map(r=>r[1]))
@@ -235,7 +247,7 @@ function friendlyList(){
  const h=d.hub,u=d.me
  const done=h.friendlies.filter(f=>f.status==='Confirmed')
  const rows=h.members.filter(x=>x.role==='User').map(x=>[x.name,done.filter(f=>f.home===x.id&&f.a>f.b||f.away===x.id&&f.b>f.a).length]).sort((a,b)=>b[1]-a[1])
- return '<section>'+row('<h2>Friendly matches</h2>',u.role==='User'?button('Schedule friendly','inviteMatch()','cta'):'')+'<p>Both players confirm results. League points stay unchanged.</p>'+button(u.followFriends?'Mute friend match alerts':'Follow friends’ match updates','toggleFriends()')+(d.admin||u.rights?.publisher?button('Announcement','bulletin()'):'')+(done.length?'<h3>Friendly wins</h3>'+bars(rows.slice(0,8)):'')+h.friendlies.map(f=>{
+ return '<section>'+row('<h2>Friendly matches</h2>',u.role==='User'?button('Schedule friendly','inviteMatch()','cta'):'')+'<p>Both players confirm results. League points stay unchanged.</p>'+button(u.followFriends?'Mute friend match alerts':'Follow friends’ match updates','toggleFriends()')+(!d.limited&&(d.admin||u.rights?.publisher)?button('Announcement','bulletin()'):'')+(done.length?'<h3>Friendly wins</h3>'+bars(rows.slice(0,8)):'')+h.friendlies.map(f=>{
  const player=[f.home,f.away].includes(u.id),act=(title,step)=>action(title,'stepGame',f.id,step)
  return matchLine(f)+(f.status==='Invited'&&u.id===f.away?act('Accept','Scheduled')+act('Decline','Declined'):f.status==='Scheduled'&&player?act('Enter score','score'):f.status==='Review'&&player&&f.by!==u.id?act('Confirm','Confirmed')+act('Dispute','Disputed'):f.status==='Disputed'&&(d.admin||u.rights?.referee&&!player)?act('Approve score','Confirmed')+act('Request new score','Scheduled'):'')
  }).join('')+'</section>'
@@ -252,7 +264,7 @@ function stepGame(id,step){
  sendAction('hub','friendly',{id,step})
 }
 function playerPlan(){
- popup('Plans & billing','<section><small>Community plan</small><h2>'+esc(d.hub.plan)+'</h2><p>Individual reports · '+(d.hub.statsLog?'Active':'Inactive')+'</p><p>Checkout is paused for the free pilot.</p>'+button('My reports','personalReports()')+button('Contact support','supportBot()')+'</section>')
+ popup('Plans & billing',billingBadge(d.hub.balance)+'<p>Your prepaid credits · '+(d.me.scanCredits||0)+' · '+(d.me.canPostpay?'Postpaid permitted subject to tenant approval':'Prepaid only')+'</p><p>Community subscriptions are managed by your admin. Pay-as-you-go scans cost '+priceLabel(d.hub.config.unit)+'.</p>'+button('My reports','personalReports()')+button('Contact support','supportBot()'))
 }
 
 function chooseLogin(){
@@ -260,7 +272,7 @@ function chooseLogin(){
  popup('Welcome to Arena','<h3>Members & administrators</h3><p>One sign-in opens the dashboard linked to your email, including platform management.</p>'+button('Sign in','joinLeague()','cta')+'<h3>New player?</h3><p>Create a profile and request a place in a community.</p>'+button('Create account','signup()')+'<h3>Run a league</h3>'+button('Apply as an admin','contactAdmin()'))
 }
 function selectPlan(plan){
- if(plan)return contactAdmin('Starter')
+
  popup('Select your plan','<h3>'+esc(plan)+(plan==='Starter'?'':annualChoice?' · Annual':' · Monthly')+'</h3><p>Start a new league or apply this plan to a community you manage.</p>'+button('New community','newRequest()','cta')+'<hr><form id=existing><label>Existing community<select required name=tenant><option value="">Choose a league</option>'+leagues.map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.name)+' · '+esc(x.slug)+'</option>').join('')+'</select></label><button class=cta>Continue as admin</button></form>')
  $('existing').onsubmit=e=>{
  e.preventDefault()
@@ -352,12 +364,12 @@ function money(v,stored){
  const dollars=stored??usdValue(v)
  let label='US$'+Number(dollars).toFixed(2)
  if(fx?.rate&&fx.code!=='USD'){
- try{label+=' · '+new Intl.NumberFormat(undefined,{style:'currency',currency:fx.code,currencyDisplay:'code'}).format(fx.code==='NGN'?v:dollars*fx.rate)}catch{}
+ try{label+=' · '+new Intl.NumberFormat(undefined,{style:'currency',currency:fx.code,currencyDisplay:'code'}).format(dollars*fx.rate)}catch{}
  }
  return label
 }
 function rateNote(){
- return '<small>Billing settles in NGN. '+(fx&&!fx.rate?'Local rate unavailable. Showing USD.':fx?.at?'Local estimates as of '+esc(fx.at)+'.':'')+' <a target=_blank rel=noopener href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></small>'
+ return '<small>Prices in USD. Local amounts are estimates. '+(fx&&!fx.rate?'Local rate unavailable. Showing USD.':fx?.at?'Local estimates as of '+esc(fx.at)+'.':'')+' <a target=_blank rel=noopener href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></small>'
 }
 function chooseTerm(price){
  return '<label>Billing period<select name=cycle><option value=month>Monthly · '+money(price)+'</option>'+(price===500?'<option value=quarter>3 months · '+money(1350)+' · Save 10%</option><option value=half>6 months · '+money(2640)+' · Save 12%</option>':'')+'<option value=year '+(annualChoice?'selected':'')+'>Annual · '+money(amountFor(price,true))+' · Save 15%</option></select></label>'+rateNote()
@@ -462,7 +474,7 @@ function settingsMenu(){
  const h=d.hub,staff=d.admin,member=(d.me.id!=='root'&&!params.has('manage'))
  const chat=h.features.chat?button('Community chat','room()'):''
  const count=h.applications.filter(x=>staff?!x.reply:x.reply).length
- return '<details class=tenantMenu><summary>⚙ Settings ▾</summary><div>'+go('Dashboard')+go('Friendlies')+go('Competitions')+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()'):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+(staff?go('Plans & billing')+go('Advanced reports')+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()'))+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})")+'</div></details>'
+ return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
 }
 function dock(){
  const n=d.hub.members.reduce((s,m)=>s+unseen(m),0)
@@ -780,8 +792,12 @@ function inboxView(){
  popup('Tenant messages',d.network.flatMap(t=>t.support.map(x=>({...x,league:t.name,slug:t.slug}))).sort((a,b)=>b.at-a.at).map(x=>'<article class=line><b>'+esc(x.league)+' · '+esc(x.name)+'</b><small>'+stamp(x.at)+'</small><p>'+esc(x.text)+'</p>'+(x.reply?'<p>Reply · '+esc(x.reply)+'</p>':'')+action('Reply','answerTicket',x.id,x.slug)+'</article>').join('')||empty)
 }
 function answerTicket(id,slug){ask('Reply to member','<textarea name=text maxlength=1200 required></textarea>',v=>sendAction('platform','reply',{id,slug,...v}),'Send reply')}
+function archivedList(){
+ return (d.archives||[]).map(a=>'<div class=line>'+row('<strong>'+esc(a.value.name)+'</strong>',action('Restore tenant','restoreTenant',a._id,''))+'<small>'+esc(a._id)+' · Archived '+when(a.archivedAt)+' · Last active '+when(a.lastActive)+'</small></div>').join('')||'<p>No isolated communities in storage.</p>'
+}
+function restoreTenant(slug){if(confirm('Restore '+slug+' with its original billing history and memberships?'))sendAction('platform','recoverTenant',{slug})}
 function archiveHub(){
- popup('Archive & recovery','<h3>Homepage and feature versions</h3><p>Restore a previous publication or remove its saved copy.</p>'+(d.versions.map(v=>'<div class=line>'+stamp(v.at)+' '+action('Restore','restoreItem',v.id,'restorePage')+action('Delete version','restoreItem',v.id,'discard')+'</div>').join('')||empty)+'<h3>Archived competitions</h3>'+ (d.network.flatMap(t=>t.archives.map(e=>'<div class=line>'+esc(t.name)+' · '+esc(e.title)+' '+action('Restore','restoreEvent',e.id,t.slug)+'</div>')).join('')||empty))
+ popup('Archive & recovery','<h3>Archived communities</h3>'+archivedList()+'<h3>Homepage and feature versions</h3><p>Restore a previous publication or remove its saved copy.</p>'+(d.versions.map(v=>'<div class=line>'+stamp(v.at)+' '+action('Restore','restoreItem',v.id,'restorePage')+action('Delete version','restoreItem',v.id,'discard')+'</div>').join('')||empty)+'<h3>Archived competitions</h3>'+ (d.network.flatMap(t=>t.archives.map(e=>'<div class=line>'+esc(t.name)+' · '+esc(e.title)+' '+action('Restore','restoreEvent',e.id,t.slug)+'</div>')).join('')||empty))
 }
 function restoreItem(id,type){sendAction('platform',type,{id})}
 function restoreEvent(id,slug){sendAction('platform','restoreEvent',{id,slug})}
@@ -793,7 +809,7 @@ function cmsNodes(){
  const w=document.createTreeWalker($('hc'),NodeFilter.SHOW_TEXT),list=[]
  while(w.nextNode()){
  const n=w.currentNode
- if(n.nodeValue.trim()&&!n.parentElement.closest('script,style,svg,.termSwitch,#directory,#preview,#subscription,#year'))list.push(n)
+ if(n.nodeValue.trim()&&!n.parentElement.closest('script,style,svg,#pricing,.termSwitch,#directory,#preview,#subscription,#year'))list.push(n)
  }
  return list
 }
@@ -805,14 +821,15 @@ function editHome(){
 function homeSetup(){
  const nodes=cmsNodes()
  withSpinner('/api/league?route=/home').then(r=>r.json()).then(h=>{
+ if(h.pricing)paintPrices(h.pricing)
  if(!h.copy)return
  document.documentElement.style.setProperty('--accent',h.accent)
- nodes.forEach((n,i)=>{if(!n.parentElement.closest('.word')&&Object.hasOwn(h.copy,'c'+i)&&(!n.parentElement.closest('#pricing')||n.parentElement.matches('#pricing h2,#pricing .kicker')||h.schema===10&&!n.parentElement.closest('[data-price],.price')&&!h.copy['c'+i].includes('₦')))n.nodeValue=' '+h.copy['c'+i]+' '})
+ nodes.forEach((n,i)=>{if(!n.parentElement.closest('.word,#pricing')&&Object.hasOwn(h.copy,'c'+i)&&(!n.parentElement.closest('#pricing')||n.parentElement.matches('#pricing h2,#pricing .kicker')||h.schema===10&&!n.parentElement.closest('[data-price],.price')&&!h.copy['c'+i].includes('₦')))n.nodeValue=' '+h.copy['c'+i]+' '})
  }).catch(()=>{})
 }
 function personalReports(){
  const h=d.hub,o=h.personalOrder
- if(!h.statsLog)return popup('Player reports','<p>Paid subscriptions are unavailable during this free pilot.</p>')
+ if(!h.statsLog)return popup('Player reports','<p>Individual player reports are currently unavailable. Contact your league admin for help.</p>')
  if(!h.statsLog){
  const intro='<p>See your personal upload history and competition leaders. Statistics are retained while access is inactive. Contact support to arrange payment.</p>'
  if(o)popup('Player reports',intro+'<b>Awaiting payment confirmation</b>')
@@ -830,7 +847,7 @@ function historyStats(){
  return '<section><h2>Screenshot statistics</h2><p>'+records.length+' uploads · '+records.reduce((s,x)=>s+x.goals,0)+' goals for · '+records.reduce((s,x)=>s+x.against,0)+' against · Includes submitted and disputed evidence. Figures reflect the scan and may differ from published results.</p><div class="cards metrics">'+fields.map(k=>'<div><small>'+esc(k)+'</small><b>'+(k==='Possession %'?Math.round(total(k)/records.filter(x=>x.values[k]!=null).length)+'% avg':total(k))+'</b></div>').join('')+'</div>'+records.map(x=>'<details class=line><summary>'+esc(x.author)+' · '+esc(x.team)+' '+x.goals+' – '+x.against+' '+esc(x.opponent)+'</summary><small>'+esc(x.event)+' · '+stamp(x.at)+' · '+x.kind+'</small>'+Object.entries(x.values).map(([key,v])=>row(esc(key),'<b>'+v+'</b>')).join('')+'</details>').join('')+'</section>'
 }
 function toolsBar(){
- if(consoleMode)return '<div class="actions toolbar">'+button('Inbox ('+d.inbox.filter(x=>x.status==='Pending').length+')','mailbox()')+button('Plans & records','allRecords()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+button('Messages ('+d.network.reduce((s,t)=>s+t.support.filter(x=>!x.reply).length,0)+')','inboxView()')+button('Homepage CMS','editHome()')+button('Archive','archiveHub()')+'</div>'
+ if(consoleMode)return ""
  const h=d.hub
  const colour=h.theme
  document.documentElement.style.setProperty('--accent',colour?.color||'#2454e4')
@@ -892,34 +909,89 @@ function competitions(){
 function meter(label,value,max){if(max==null)return '<section><small>'+label+'</small><h2>Unlimited</h2></section>'
 return '<section><small>'+label+'</small><h2>'+value+' / '+max+'</h2><progress value="'+value+'" max="'+max+'"></progress></section>'
 }
-function orderAction(code){
-const o=d.office.orders.find(x=>x.code===code&&x.status==='Pending')
-return o?'<b>Requested</b>':button('Select','purchase(\''+code+'\')')
-}
-function purchase(code){
-let {extras,plans,test}=d.office, [title,price,period]=extras[code]||[code,plans[code].price,'month']
-ask(title,(plans[code]?chooseTerm(price):'<h2>'+money(price)+' / '+period+'</h2>')+'<p>Manual requests go to HighCloudInc Arena for payment confirmation. Subscriptions renew manually. Switching paid tiers replaces the current term immediately.</p><label>Payment method<select name=method onchange="$(\'emailBox\').hidden=this.value!==\'test\'"><option value=manual>Manual payment request</option><option value=test '+(test?'':'disabled')+'>Paystack test '+(test?'':'· key required')+'</option></select></label><label id=emailBox hidden>Billing email<input type=email name=email></label><small>Test checkout simulates a purchase. No real funds are collected.</small><br>',v=>sendAction('billing','request',{code,cycle:v.cycle,test:v.method==='test',email:v.email}),'Continue')
-}
 function orders(items,slug){
-return items.map(o=>'<div class=line>'+row('<b>'+esc(o.label)+' · '+money(o.amount,o.usd)+(o.cycle==='year'?' · Annual':o.cycle==='quarter'?' · 3 months':o.cycle==='half'?' · 6 months':o.cycle==='month'?' · Monthly':'')+'</b>','<small>'+o.status+'</small>')+'<small>'+esc(o.by)+' · '+when(o.at)+' · '+o.method+(o.until?' · Ends '+when(o.until):'')+'</small><small>Request '+o.id.slice(0,8)+'</small>'+
-(o.status==='Pending'?'<div class=actions>'+(slug?(o.method==='Manual'?action('Confirm payment','ruling',o.id,slug,'cta')+action('Decline','declineOrder',o.id,slug):'Awaiting verification'):(o.checkout?'<a rel=noopener href="'+esc(o.checkout)+'">Checkout ↗</a>'+action('Verify','paymentStatus',o.id,'verify'):'')+action('Cancel','paymentStatus',o.id,'cancel'))+'</div>':'')+'</div>').join('')||empty
+return items.map(o=>'<div class=line>'+row('<b>'+esc(o.label)+' · '+money(o.amount,o.usd)+(o.earned?' · Earned '+priceLabel(o.earned/100):'')+(o.redeemed?' · Applied '+priceLabel(o.redeemed/100):'')+(o.offset?' · '+o.offset+' credited':'')+(o.cycle==='year'?' · Annual':o.cycle==='quarter'?' · 3 months':o.cycle==='half'?' · 6 months':o.cycle==='month'?' · Monthly':'')+'</b>','<small>'+o.status+'</small>')+'<small>'+esc(o.by)+' · '+when(o.at)+' · '+o.method+(o.until?' · Ends '+when(o.until):'')+'</small><small>Request '+o.id.slice(0,8)+'</small>'+
+(o.status==='Pending'?'<div class=actions>'+(slug?(o.method==='Manual'?action('Confirm payment','ruling',o.id,slug,'cta')+(o.code==='usage'?'':action('Decline','declineOrder',o.id,slug)):'Awaiting verification'):(o.checkout?'<a rel=noopener href="'+esc(o.checkout)+'">Checkout ↗</a>'+action('Verify','paymentStatus',o.id,'verify'):'')+(o.code==='usage'?'':action('Cancel','paymentStatus',o.id,'cancel')))+'</div>':'')+'</div>').join('')||empty
 }
 function paymentStatus(id,type){if(type==='verify'||confirm('Cancel this pending request?'))sendAction('billing',type,{id})}
 function declineOrder(id,slug){if(confirm('Decline this request?'))sendAction('platform','decide',{id,slug,reject:true})}
 function ruling(id,slug){ask('Record payment',field('ref','Unique payment reference')+'<p>Confirm only after checking the funds received. Approval activates this order immediately.</p>',v=>sendAction('platform','decide',{...v,id,slug}),'Confirm received')}
+const priceLabel=value=>money(0,value)
+const tiers=['Starter','Pro','Premium']
+
+function cardsFor(c,admin=false){
+ return '<div class="arenaTiers">'+tiers.map((name,i)=>'<article><small>'+['ESSENTIALS','GROWTH','UNLIMITED'][i]+'</small><h3>'+name+'</h3><strong>'+priceLabel(annualChoice&&c.annual?Math.round(c[name]*1020)/100:c[name])+'</strong><small> / '+(annualChoice&&c.annual?'year':'month')+'</small><p>'+c[name+'Seats']+' admin seat'+(i?'s':'')+'<br>'+(c[name+'Events']||'Unlimited')+' competitions<br>'+(c[name+'Players']||'Unlimited')+' players<br>'+(c[name+'Scans']||'Unlimited')+' scans per player monthly</p>'+[['reports','Advanced analytics'],['history','Full archive'],['messages','Direct messages']].map(([key,label])=>i>=tiers.indexOf(c[key])?'<div>✓ '+label+'</div>':'').join('')+(admin?action('Request '+name,'buyTier',name,'','cta'):'<button class="hcbtn plain" onclick="selectPlan(\''+name+'\')">Select plan →</button>')+'</article>').join('')+'</div>'
+}
+function terms(c){
+ return c.annual?'<div class=actions>'+button('Monthly','switchPeriod(false)',annualChoice?'':'cta')+button('Annual · save 15%','switchPeriod(true)',annualChoice?'cta':'')+'</div>':''
+}
+let published
+function switchPeriod(year){annualChoice=year;if(params.has('tenant'))render();else paintPrices(published)}
+function paintPrices(c){
+ published=c
+ $('pricing').innerHTML='<div class="wrap block"><div class=kicker>COMMUNITY PLANS</div><h2>'+c.trial+' days free for every new community</h2><p>One trial per tenant. Players join free. Choose a subscription or pay for screenshot scans as you go.</p>'+terms(c)+cardsFor(c)+'<p>'+(c.prepaid||c.postpaid?'Pay as you go · Starter capacity · '+priceLabel(c.unit)+' per successful scan · no monthly fee. '+(c.prepaid?'Prepaid packs available. ':'')+(c.postpaid?'Postpaid requires approval.':''):'')+'</p>'+rateNote()+'</div>'
+ $('pricing').hidden=false
+}
+function buyTier(code){
+ const wallet=d.office.balance.loyalty||0
+ const c=d.office.config,pack=code==='scans',yearly=!pack&&annualChoice&&c.annual
+ ask(pack?'Prepay 100 scans':code+' subscription','<h2>'+priceLabel(pack?100*c.unit:yearly?Math.round(c[code]*1020)/100:c[code])+'</h2><p>'+esc(c.instructions)+'</p><p>Super Admin verifies payments manually. '+(pack?'Allocate these credits to players in Plans & billing.':'A '+(yearly?'year':'month')+' starts after any free trial. Early renewal extends the same plan. Switching tiers replaces the previous plan upon approval. Renew manually.')+'</p>'+(!pack&&!yearly&&wallet?'<label><input type=checkbox name=redeem> Apply '+priceLabel(Math.min(wallet/100,c[code]))+' renewal credit. Net due '+priceLabel(Math.max(0,c[code]-wallet/100))+'</label>':''),v=>sendAction('billing','request',{code,redeem:v.redeem==='on',cycle:yearly?'year':'month'}),'Request payment verification')
+}
+function chargeSettings(){
+ const c=d.config
+ const num=(key,label,step=1,min=step)=>'<label>'+label+'<input type=number required min="'+min+'" step="'+step+'" name="'+key+'" value="'+c[key]+'"></label>'
+ ask('Billing policy','<p>Prices are in USD. Changes apply to new orders. Existing trial dates stay fixed.</p>'+num('trial','New trial length in days')+tiers.map(k=>'<details open><summary>'+k+' plan</summary>'+num(k,k+' per month',0.01)+['Seats','Events','Players','Scans'].map(field=>num(k+field,field+(k==='Premium'&&field!=='Seats'?' · 0 for unlimited':''),1,k==='Premium'&&field!=='Seats'?0:1)).join('')+'</details>').join('')+num('unit','Price per successful scan',0.01)+num('limit','Maximum postpaid scans per month')+['annual','prepaid','postpaid'].map(k=>'<label><input type=checkbox name='+k+' '+(c[k]?'checked':'')+'> Enable '+k+'</label>').join('')+'<label>Manual payment instructions<textarea name=instructions maxlength=500>'+esc(c.instructions)+'</textarea></label><h3>Minimum plan</h3>'+[['reports','Advanced reporting'],['history','Unlimited season history'],['messages','Direct messages']].map(([k,l])=>'<label>'+l+'<select name='+k+'>'+tiers.map(n=>'<option '+(c[k]===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join(''),v=>sendAction('platform','configure',v),'Save billing policy')
+}
+function accessWindow(slug){ask('Extend free access','<label>Additional days<input name=days type=number min=1 max=365 required value=7></label>',v=>sendAction('platform','extend',{slug,days:+v.days}),'Extend trial')}
+function billingBadge(b){
+ return '<div class="billState '+(b.locked||b.overdue||b.blocked?'attention':'')+'"><strong>'+esc(b.state)+' · '+esc(b.plan)+'</strong> '+(b.state==='Trial'?Math.ceil(Math.max(0,b.trialEnd-Date.now())/86400000)+' days left · ':'')+(b.metering?'Usage billing':b.locked?'Renew to resume editing':'Until '+when(b.until))+(b.overdue?' · Overdue '+priceLabel(b.due):'')+(b.blocked?' · Uploads restricted':'')+'</div>'
+}
 function billingPage(){
- if(d.office){
- const {limits:l,plans}=d.office
- return '<h1>Plans & billing</h1><section><small>Current plan</small><h2>'+esc(l.plan)+'</h2><p>Checkout is paused. Contact support for a plan change.</p>'+button('Contact support','supportBot()')+'</section><div class=cards>'+Object.entries(plans).map(([name,p])=>'<section><h3>'+esc(name)+'</h3><strong>'+(p.usd?'$'+p.usd+' / month':'Free')+'</strong><p>'+p.seats+' admin seats<br>'+(p.events??'Unlimited')+' active competitions<br>'+(p.players??'Unlimited')+' players<br>'+(p.scans??'Unlimited')+' scans per player</p>'+(name===l.plan?'<b>Current plan</b>':'')+'</section>').join('')+'</div>'
- }
-const {limits:l,plans,extras,orders:list}=d.office
-return '<h1>Plans & billing</h1>'+rateNote()+'<div class=subscription>'+row('<div><small>'+esc(d.settings[0].name)+' · ADMIN SUBSCRIPTION</small><h2>'+l.plan+' · '+money(amountFor(plans[l.plan].price,l.cycle==='year'))+(l.cycle==='year'?'/year':'/month')+'</h2></div>',l.until?'Expires '+when(l.until):'Free during launch')+'</div><div class="cards quotas">'+meter('Admin seats',l.admins,l.seats)+meter('Active competitions',l.active,l.events)+meter('Players',l.roster,l.players)+meter('Scans per player',l.scans,l.scans)+'</div><p>'+l.used+' scans submitted across all players this month. '+l.credits+' shared credits available. Players participate free.</p><div class=cards>'+Object.entries(plans).map(([name,p])=>'<section class="'+(name===l.plan?'currentPlan':'')+'"><h3>'+name+'</h3><h2>'+(p.list?'<del>'+money(p.list)+'</del> Free':money(p.price))+' <small>/ month</small></h2>'+(p.price?'<b>'+money(amountFor(p.price,true))+' / year · Save 15%</b>':'')+'<p>'+p.seats+' admin seats<br>'+ (p.events??'Unlimited')+' active competitions<br>'+ (p.players??'Unlimited')+' players<br>'+ (p.scans??'Unlimited')+' monthly scans per player</p><p>'+(p.price?'Advanced reports<br>Full season history':'Standard stats<br>Latest five archives')+'</p>'+(p.price?orderAction(name):'<b>Launch offer</b>')+'</section>').join('')+'</div><br><div class=grid><section><h2>Advanced features</h2>'+Object.entries(extras).filter(([code])=>l.plan!=='Premium'||!['event','players','scans'].includes(code)).map(([code,[label,price,cycle]])=>'<div class=line>'+row('<div>'+label+'<small>'+money(price)+' / '+cycle+'</small></div>',orderAction(code))+'</div>').join('')+'<small>Domain and community setup are one-time services fulfilled by HighCloudInc Arena.</small></section><section><h2>Payment history</h2>'+orders(list)+'</section></div>'
+ const {config:c,balance:b,orders:list}=d.office
+ return '<h1>Plans & billing</h1>'+billingBadge(b)+'<section><h3>Renewal credits · '+priceLabel((b.loyalty||0)/100)+'</h3><p>Earn 2% on verified monthly payments after three paid months. Trial time is excluded. '+(b.eligible?'Eligibility date · '+when(b.eligible)+'. ':'')+'Unused credits roll over. Redeem on monthly renewals.</p></section><section><p>'+esc(c.instructions)+'</p>'+rateNote()+terms(c)+cardsFor(c,true)+'</section><section><h2>Pay as you go</h2><p>No monthly fee. Starter capacity. Every successful scan uses one credit or costs '+priceLabel(c.unit)+'. Applies after your trial or paid term.</p><p>Selected mode · '+esc(b.mode)+' · '+b.credits+' credits · '+b.used+' postpaid scans this month · '+priceLabel(b.due)+' outstanding</p><div class=actions>'+(c.prepaid?button('Choose prepaid',"meterForm('prepaid')")+button('Buy 100 credits · '+priceLabel(100*c.unit),"buyTier('scans')"):'')+(c.postpaid?(b.approved?button('Set postpaid limit',"meterForm('postpaid')"):button('Request postpaid via support','supportBot()')):'')+(b.mode!=='monthly'?button('Stop usage billing',"meterForm('monthly')"):'')+'</div>'+button('Allocate credits & permissions','playerCredits()')+agreementHistory(d.office.agreements)+'</section><section><h2>Invoices & payments</h2>'+orders(list)+'</section>'
+}
+function panel(title,content){
+ return '<details class="tenantMenu controlPanel"><summary>☰ '+title+'</summary><div><div class=panelHead><strong>'+title+'</strong><button type=button onclick="this.closest(\'details\').open=false" aria-label="Close settings">×</button></div>'+content+'</div></details>'
+}
+function ownerPanel(){
+ return panel('Control centre','<h4>Communities</h4>'+button('Create community','newTenant()')+button('Plans & records','allRecords()')+button('Archive','archiveHub()')+'<h4>Billing & access</h4>'+button('Pricing, trials & features','chargeSettings()')+button('Invoices & approvals','financeView()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+'<h4>Communication</h4>'+button('Inbox · '+d.inbox.filter(x=>x.status==='Pending').length,'mailbox()')+button('Support messages','inboxView()')+button('Notifications','notifyCenter()')+'<h4>Platform</h4>'+button('Homepage CMS','editHome()')+button('Alerts & permissions','deviceOptions()')+button('Export','exportMenu()')+button('Sign out',"post('/logout',{})"))
+}
+function financeView(){
+ popup('Billing queue',d.network.map(t=>'<h3>'+esc(t.name)+'</h3>'+orders(t.orders,t.slug)).join(''))
 }
 function platformPage(){
-const list=d.network,all=list.flatMap(t=>t.orders)
-const paid=all.filter(o=>o.status==='Approved'&&o.method==='Manual')
-return row('<h1>HighCloudInc Arena</h1>',button('Export','exportMenu()')+button('+ Community','newTenant()','cta'))+'<div class="cards metrics">'+[['Communities',list.length],['Pending requests',all.filter(o=>o.status==='Pending').length],['Manual payments recorded',money(paid.reduce((v,o)=>v+o.amount,0))],['Active paid tiers',list.filter(t=>t.limits.plan!=='Starter').length],['Active monthly value',money(paid.filter(o=>o.until>Date.now()).reduce((v,o)=>v+o.amount/(o.cycle==='year'?12:o.cycle==='quarter'?3:o.cycle==='half'?6:1),0))],['Players',list.reduce((v,t)=>v+t.limits.roster,0)]].map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div>'+list.map(t=>'<section>'+row('<h2>'+esc(t.name)+' · '+esc(t.slug)+'</h2>','<a href="/?tenant='+t.slug+'&manage=1&dashboard=1">Open community ↗</a> <a href="/?tenant='+t.slug+'&manage=1&reports=1">Advanced reports ↗</a>')+'<div class=actions>'+button(t.hasOwner?'Update admin login':'Create league admin',"issueOwner('"+t.slug+"',"+t.hasOwner+")")+'</div><p>'+t.limits.plan+' · '+t.limits.admins+'/'+t.limits.seats+' admins · '+t.limits.active+'/'+ (t.limits.events??'Unlimited')+' competitions · '+t.limits.roster+' players</p>'+(t.orders.length?orders(t.orders,t.slug):'<small>No payment requests</small>')+'</section>').join('')
+ const list=d.network,all=list.flatMap(t=>t.orders),paid=all.filter(o=>o.status==='Approved'&&o.method==='Manual')
+ const metrics=[['Communities',list.length],['On trial',list.filter(t=>t.balance.state==='Trial').length],['Subscribers',list.filter(t=>t.balance.state==='Subscribed').length],['Awaiting payment',all.filter(o=>o.status==='Pending').length],['Verified receipts',priceLabel(paid.reduce((n,o)=>n+(o.usd??usdValue(o.amount)),0))],['Usage outstanding',priceLabel(list.reduce((n,t)=>n+t.balance.due,0))]]
+ return '<div class=commandHero><small>HIGHCLOUDINC ARENA &nbsp; / &nbsp; ADMINISTRATION</small><h1>Platform overview</h1><div class=actions>'+button('Billing policy','chargeSettings()')+button('Review payments','financeView()')+button('+ Community','newTenant()')+'</div></div><div class="cards metrics">'+metrics.map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><h2>Communities</h2>'+list.map(t=>'<section>'+row('<h2>'+esc(t.name)+'</h2>','<a href="/?tenant='+t.slug+'&manage=1&dashboard=1">Open community ↗</a>')+billingBadge(t.balance)+'<p>'+t.limits.admins+' admins · '+t.limits.roster+' players · '+t.limits.active+' competitions · '+t.balance.used+' postpaid scans · '+priceLabel((t.balance.loyalty||0)/100)+' renewal credits</p><div class=actions>'+action('Assign tier','planChoice',t.slug,'')+action('Extend trial','accessWindow',t.slug,'')+action('Billing controls','manageDebt',t.slug,'')+button(t.hasOwner?'Update admin':'Create admin',"issueOwner('"+t.slug+"',"+t.hasOwner+")")+'</div><details><summary>Invoices and signed agreements</summary>'+agreementHistory(t.agreements)+orders(t.orders,t.slug)+'</details></section>').join('')
 }
+function meterTerms(t,c,mode,cap){
+ return 'Arena usage agreement v1 · '+t.name+' ('+t.slug+'). I am authorised to bind this community. After the trial or paid term, pay-as-you-go replaces monthly fees with Starter limits. Each successful screenshot scan, even if the result is never submitted, uses one allocated prepaid credit first. Failed scans and manual entries are free. '+(mode==='postpaid'?'I accept postpaid charges of USD '+c.unit.toFixed(2)+' per scan for individually authorised players after their credits run out, up to '+cap+' postpaid scans (USD '+(cap*c.unit).toFixed(2)+') per UTC calendar month. Payment is due by month end. Unpaid bills restrict uploads. Credits allocated to the same player in either of the next two calendar months clear their overdue units first. Older balances require manual settlement. ':'Prepaid only. No credit means no scan. ')+'Breaches may result in restricted uploads. Changing modes does not cancel outstanding charges. Contact support for disputes.'
+}
+
+function agreementHistory(list=[]){
+ return list.map(x=>'<details><summary>Signed by '+esc(x.signature)+' · '+when(x.at)+'</summary><p>'+esc(x.text)+'</p><small>'+esc(x.email)+'</small></details>').join('')
+}
+function meterForm(model,cap){
+ const {config:c,community:name}=d.office
+ if(model==='monthly')return ask('End pay as you go','<p>Any unpaid balance remains due. Without an active term your league becomes read only.</p>',()=>sendAction('billing','request',{mode:'meter',model}),'Stop')
+ if(model==='postpaid'&&!cap)return ask('Postpaid spending limit','<label>Number of scans per UTC month<input type=number name=limit min=1 max='+c.limit+' required value='+c.limit+'></label><p>Each scan costs '+priceLabel(c.unit)+'.</p>',v=>meterForm(model,+v.limit),'Review contract')
+ const agreement=meterTerms({name,slug:d.catalog.slug},c,model,cap||0)
+ ask('Sign usage agreement','<div class="billState attention"><strong>Financial commitment</strong><p>Charged even when a scanned result is discarded. Overdue balances can restrict uploads.</p></div><p>'+esc(agreement)+'</p><label>Full legal name as signature<input required minlength=3 maxlength=90 name=signature></label><label><input type=checkbox name=accepted required> I have authority to sign and agree to these terms.</label>',v=>sendAction('billing','request',{...v,mode:'meter',model,cap,agreement,rate:c.unit}),'Sign & activate')
+}
+function manageDebt(slug){
+ const t=d.network.find(x=>x.slug===slug),b=t.balance
+ popup(esc(t.name)+' · Billing controls',billingBadge(b)+'<p>'+priceLabel(b.due)+' outstanding · '+b.credits+' prepaid credits · '+b.used+' postpaid scans</p>'+button(b.approved?'Revoke postpaid':'Approve postpaid',"toggleCredit('"+slug+"')")+'<h3>Upload policy</h3><p>Automatic restriction starts when usage becomes overdue. Individual player restrictions remain in effect.</p>'+['auto','block','allow'].map((mode,i)=>action(['Automatic','Restrict uploads','Override overdue restriction'][i],'uploadPolicy',slug,mode)).join('')+agreementHistory(t.agreements)+orders(t.orders,slug))
+}
+function uploadPolicy(slug,mode){sendAction('platform','uploadControl',{slug,mode})}
+function toggleCredit(slug){sendAction('platform','creditAccess',{slug,enable:!d.network.find(x=>x.slug===slug).balance.approved})}
+function playerCredits(){
+ popup('Player credit allocation','<p>'+d.office.balance.unassigned+' available credits. Each player spends assigned credits first.</p>'+d.accounts.filter(x=>x.role==='User').map(a=>'<div class=line>'+row('<strong>'+esc(a.name)+'</strong>',action('Manage','allocatePlayer',a.id,''))+'<small>'+(a.scanCredits||0)+' credits · '+(a.canPostpay?'Postpaid allowed':'Prepaid only')+(a.holdUploads?' · Restricted':'')+'</small></div>').join(''))
+}
+function allocatePlayer(id){
+ const a=d.accounts.find(x=>x.id===id),b=d.office.balance
+ ask('Manage · '+esc(a.name),'<p>'+b.unassigned+' unassigned credits. This player’s unpaid scans from the previous two calendar months are deducted first. Allocations cannot be reversed.</p><label>Additional credits<input type=number min=0 required name=credits max='+b.unassigned+' value=0></label><label><input type=checkbox name=postpay '+(a.canPostpay?'checked':'')+'> Permit postpaid spending up to the shared tenant cap after allocated credits run out</label><label><input type=checkbox name=hold '+(a.holdUploads?'checked':'')+'> Restrict uploads</label>',v=>sendAction('billing','allocate',{id,credits:+v.credits,postpay:v.postpay==='on',hold:v.hold==='on'}),'Save permissions')
+}
+
 function analyticsPage(){
 const a=d.office.analytics
 if(!a)return '<section><h2>Advanced reports</h2><p>Unlock competition comparisons, match completion, scoring trends and dispute rates on Pro or Premium.</p>'+go('Plans & billing','Plans & billing','cta')+'</section>'
@@ -1074,7 +1146,8 @@ function saveDay(key){
  link.download='Arena-'+key+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function show(p,remember=true){if(remember&&tab!==p){if(pageStack.length>=40)pageStack.shift();pageStack.push({tab,div,y:window.scrollY})}tab=p;try{localStorage.setItem(marker('page'),p)}catch{}render();const page=$('app');page?.classList?.remove?.('pageIn');void page?.offsetWidth;page?.classList?.add?.('pageIn');window.scrollTo(0,0)}
-async function load(force=true){let r=await (force?withSpinner:window.fetch)(endpoint('/data')),v=await r.json();if(r.status===401){locked(v.name);return}if(!r.ok){$('app').textContent=String(v);return}if(!force&&d?.me&&v.me?.id!==d.me.id){location.reload();return}if(!force&&v.version<d?.version)return;if(!force)alertChanges(v);if(!force&&$('modal').open&&$('roomFeed')&&v.version>d.version&&v.hub?.features.chat&&d.hub.muted===v.hub.muted){d=v;render();refreshRoom();return}
+async function load(force=true){let r=await (force?withSpinner:window.fetch)(endpoint('/data')),v=await r.json();if(r.status===401){locked(v.name);return}if(!r.ok){$('app').textContent=String(v);return}if(!force&&d?.me&&v.me?.id!==d.me.id){location.reload();return}if(!force&&v.version<d?.version)return;if(d?.me&&!!d.limited!==!!v.limited){$('modal').close();pauseActivity();stopRoom();clearInterval(heartbeat);heartbeat=0;tab='Friendlies';d=v;render();return}
+if(!force&&!v.limited)alertChanges(v);if(!force&&$('modal').open&&$('roomFeed')&&v.version>d.version&&v.hub?.features.chat&&d.hub.muted===v.hub.muted){d=v;render();refreshRoom();return}
 if(!force&&$('modal').open&&d?.version!==v.version&&($('privateForm')||$('peopleList'))){
  const id=$('privateForm')?.dataset.peer
  d=v;render()
@@ -1088,7 +1161,7 @@ if(!force&&$('modal').open&&$('roomFeed')&&!v.hub?.features.chat){stopRoom();clo
 if(!force&&$('modal').open&&$('roomFeed')&&d?.hub?.muted!==v.hub?.muted){d=v;render();room();return}
 if(!force&&$('modal').open&&$('thread')&&d?.version!==v.version){const draft=$('compose').elements.text.value;const mode=$('compose').dataset.mode;d=v;render();messages(mode);$('compose').elements.text.value=draft;return}if(!force&&$('modal').open&&$('privateLog')&&v?.hub?.features.direct===false){$('modal').close();$('modal').innerHTML='';d=v;render();return}
 if(!force&&((d?.hub?.statsLog&&!v.hub?.statsLog)||(d?.hub?.features.direct&&!v.hub?.features.direct)||(!d?.hub?.muted&&v.hub?.muted))){$('modal').close();$('modal').innerHTML='';d=v;render();return}
-if(!force&&!d?.locked&&($('modal').open||d?.version===v.version&&d.me?.id===v.me?.id&&d.office?.limits.plan===v.office?.limits.plan&&d.allowance?.month===v.allowance?.month))return;d=v;render()}
+if(!force&&!d?.locked&&($('modal').open||d?.hub?.balance?.state===v.hub?.balance?.state&&d?.version===v.version&&d.me?.id===v.me?.id&&d.office?.limits.plan===v.office?.limits.plan&&d.allowance?.month===v.allowance?.month))return;d=v;render()}
 const edit=(type,id='',label='Edit')=>d.admin&&!(type==='matches'&&d.hub.format&&!id)&&(!d.catalog.closed||type==='account')&&!(type==='matches'&&reportFor(id))?button(label,"openEditor('"+type+"','"+id+"')"):''
 const order=(a,b)=>a.date.localeCompare(b.date)
 function calculate(){
@@ -1110,11 +1183,29 @@ return '<section>'+row('<h2>Standings</h2>',short?go('Standings','Full table ↗
 function games(arr){return arr.map(m=>'<div class=line><small style="text-align:center;margin-bottom:9px">'+esc(m.date)+' · '+esc(m.stage)+'</small><div class=match><span>'+esc(team(m.home).name)+'</span><span class=score>'+(m.a===''?'vs':m.a+' – '+m.b)+'</span><span>'+esc(team(m.away).name)+'</span></div>'+(d.me?.role==='User'&&!d.catalog.closed&&m.a===''&&[m.home,m.away].includes(d.me.team)&&!reportFor(m.id)?action('↑ Upload result','scoreForm',m.id,'submit','cta'):'')+(d.hub.canManageStats&&!d.catalog.closed&&m.a!==''?action('Match details','matchDetails',m.id,''):'')+edit('matches',m.id,'Edit match')+'</div>').join('')||empty}
 function posts(arr){return arr.map(n=>'<article class=line><small>'+esc(n.date)+' · League admin</small><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p>'+edit('news',n.id)+'</article>').join('')||empty}
 const art=''
+async function personalFile(){
+ const res=await withSpinner(endpoint('/personal'))
+ if(!res.ok)return popup('My data','Access unavailable.')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(await res.json(),null,2)],{type:'application/json'}))
+ a.download='arena-personal-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function legacyArchive(id){
+ if(confirm('Archive this competition? Its historic results will stay stored.'))sendAction('competition','archive',{id})
+}
+function limitedPage(){
+ $('ownerLink').textContent='Tenant ID · '+d.catalog.slug
+ $('nav').hidden=true
+ $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings','<h4>Community</h4>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Plans & billing','playerPlan()')+button('Export my personal data','personalFile()'))+button('Support & WhatsApp','supportBot()')+button('Sign out',"post('/logout',{})"))
+ const records=d.admin&&d.catalog.active.length?'<section><h3>Archive past competitions</h3>'+d.catalog.active.map(e=>row(esc(e.title),action('Archive','legacyArchive',e.id,''))).join('')+'</section>':''
+ $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.admin&&tab==='Plans & billing'?billingPage():friendlyList()+records)
+}
 function render(){
 if(!fx){fx={code:'USD',rate:1};window.fetch(endpoint('/currency')).then(r=>r.json()).then(v=>{if(v?.code&&d&&!d.locked){fx=v;render()}}).catch(()=>{})}
+if(d.limited)return limitedPage()
 if(consoleMode){
  document.title='HighCloudInc Arena | Owner console'
- $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+(d.network?activityStrip():'')+(d.network?button('Sign out',"post(\'/logout\',{})"):button('Admin sign in','manageOwner()'))
+ $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+(d.network?activityStrip()+ownerPanel():button('Admin sign in','manageOwner()'))
  $('nav').hidden=true
  $('app').innerHTML=d.network?toolsBar()+platformPage():'<section style="max-width:520px;margin:10vh auto"><b class=tag>HighCloudInc Arena</b><h1>Platform owner access</h1><p>Manage communities, admin subscriptions and payment requests.</p>'+button('Admin sign in','manageOwner()','cta')+'<p><a href="/#communities">Looking for your community? →</a></p></section>'
  return
@@ -1159,7 +1250,7 @@ html+='</div>'
 if(tab==='Records')for(let [title,fn] of [['Biggest win',m=>Math.abs(m.a-m.b)],['Highest scoring match',m=>m.a+m.b]]){
 let max=Math.max(...league.map(fn));html+='<section><h3>'+title+'</h3>'+games(league.filter(m=>fn(m)===max&&(title!=='Biggest win'||max>0)))+'</section>'}
 }
-$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html}
+$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+billingBadge(d.hub.balance)+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html}
 const pageStack=[],dialogs=[]
 if(params.get('from')==='list'){
  try{const saved=sessionStorage.getItem('hc.events.'+tenantSlug);if(saved)filters=JSON.parse(saved)}catch{}
@@ -1253,6 +1344,7 @@ function openGamesFor(id){return upcoming.filter(m=>[m.home,m.away].includes(id)
 function balance(){
 const a=d.allowance
 if(!a)return ''
+if(d.hub.balance.metering)return '<div class="billState attention">Each successful scan uses an allocated credit first, then '+priceLabel(d.hub.config.unit)+' if authorised. Remaining scans · '+a.remaining+'</div>'
 if(a.total==null)return '<section>Unlimited screenshot scans · '+a.used+' used this month</section>'
 return '<div style="margin-top:16px;padding:14px;background:#fff;border:1px solid #d7e8eb;border-radius:12px">'+row('<b>My screenshot scans</b>','<b>'+Math.max(0,a.total-a.used)+' of '+a.total+' left</b>')+'<progress aria-label="Personal scans used" max="'+a.total+'" value="'+Math.min(a.used,a.total)+'"></progress><small>Resets on the first of each month (UTC). '+a.shared+' shared extra scans. Only submitted screenshots count.</small></div>'
 }
@@ -1333,7 +1425,7 @@ popup(title,'<p>'+scoreLine(m)+'</p>'+(r?'<p>Submitted score · '+r.a+' – '+r.
 let version=d.version,upload=$('image'),pick,flip=false,rows=[],image=''
 if(upload){
 upload.parentElement.insertAdjacentHTML('beforebegin',balance())
-if(d.allowance?.remaining===0){upload.disabled=true;$('scanStatus').textContent='No scans left. Enter the score manually.'}
+if(d.hub.balance.blocked||d.me.holdUploads){upload.disabled=true;$('scanStatus').textContent='Uploads restricted. Contact support.'}else if(d.allowance?.remaining===0){upload.disabled=true;$('scanStatus').textContent='No scans left. Enter the score manually.'}
 const form=$('report'),status=$('scanStatus'),submit=form.querySelector('.cta')
 function fill(){
 let row=rows[pick]
@@ -1349,6 +1441,7 @@ const file=upload.files[0]
 image='';pick=undefined;flip=false;rows=[];status.textContent='';$('preview').hidden=true;submit.disabled=false
 form.elements.a.value='';form.elements.b.value=''
 if(!file)return
+if(d.hub.balance.metering&&!confirm('Use an allocated credit or incur an authorised postpaid charge of '+priceLabel(d.hub.config.unit)+' for this scan?')){upload.value='';return}
 if(file.size>2097152){status.textContent='Select an image under 2 MB.';submit.disabled=true;return}
 upload.disabled=true;submit.disabled=true;status.textContent='Reading scoreboard…'
 try{
@@ -1359,6 +1452,7 @@ let res=await withSpinner(endpoint('/scan'),{method:'POST',headers:{'Content-Typ
 let payload=await res.json()
 if(!res.ok)throw Error(payload)
 if(!form.isConnected)return
+if(payload.rows){version=payload.version;payload=payload.rows}
 rows=payload;pick=rows.length===1?0:undefined;fill()
 }catch(err){status.textContent=err.message||'Upload failed. Try another image.'}finally{upload.disabled=false}
 }}
@@ -1522,7 +1616,7 @@ withSpinner('/api/league?route=/communities').then(r=>r.json()).then(list=>{
 window.addEventListener('pageshow',e=>{if(e.persisted&&(consoleMode||params.has('tenant')))location.reload()})
 function startApp(){
 $('workspace').hidden=false
-load().then(()=>{const plan=params.get('plan');if(d?.admin&&['Starter','Pro','Premium'].includes(plan)){show('Plans & billing');history.replaceState(null,'',base);if(plan===d.office.limits.plan&&(!annualChoice||plan==='Starter'||d.office.limits.cycle==='year'))popup(plan,'<p>This plan is already active.</p>');else if(plan==='Starter')popup('Starter','<p>Starter applies automatically when your paid subscription expires. No renewal is required.</p>');else purchase(plan)}if(params.has('requests')&&d?.admin)joinInbox();if(params.has('reports')&&d?.admin)show('Advanced reports');if(params.has('payment')&&d?.admin){show('Plans & billing');const id=params.get('payment');history.replaceState(null,'',base);if(d.office.orders.some(x=>x.id===id&&x.status==='Pending'))paymentStatus(id,'verify')}});setInterval(()=>load(false),15000)}
+load().then(()=>{const plan=params.get('plan');if(d?.admin&&['Starter','Pro','Premium'].includes(plan)){show('Plans & billing');history.replaceState(null,'',base);buyTier(plan)}if(!d?.limited&&params.has('requests')&&d?.admin)joinInbox();if(!d?.limited&&params.has('reports')&&d?.admin)show('Advanced reports');if(params.has('payment')&&d?.admin){show('Plans & billing');const id=params.get('payment');history.replaceState(null,'',base);if(d.office.orders.some(x=>x.id===id&&x.status==='Pending'))paymentStatus(id,'verify')}});setInterval(()=>load(false),15000)}
 withSpinner('/api/league?route=/methods').then(r=>r.json()).then(v=>{emailEnabled=!!v.email}).catch(()=>{})
 initConsent();if(params.has('waiting'))waiting();else if(consoleMode||params.has("tenant"))startApp();else {landing();if(location.hash==='#admin'){history.replaceState(null,'','/');joinLeague(true)}}
 </script></html>
