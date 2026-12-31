@@ -143,6 +143,29 @@ test('Arena API with MongoDB',async t=>{
  await platform('decide',{slug:'alpha',id:sub.id,ref:'monthly-test'})
  cookie=adminCookie
  assert.equal((await data()).office.balance.state,'Subscribed')
+ assert((await data()).office.analytics)
+ assert((await data()).hub.leaders)
+ cookie=second
+ assert.equal((await data()).hub.arcade.length,5)
+ assert.equal((await data()).hub.statsLog,null)
+ await hub('recordRequest',{})
+ await hub('recordDecision',{id:peer,enabled:true},403)
+ cookie=adminCookie
+ assert((await data()).accounts.find(a=>a.id===peer).recordsRequested)
+ await hub('recordDecision',{id:peer,enabled:true})
+ cookie=second
+ assert(Array.isArray((await data()).hub.statsLog))
+ cookie=adminCookie
+ await hub('recordDecision',{id:peer,enabled:false})
+ cookie=second
+ await hub('subscribe',{cycle:'month'})
+ const records=(await data()).hub.personalOrder
+ assert.equal(records.status,'Pending')
+ cookie=ownerCookie
+ await platform('decide',{slug:'alpha',id:records.id,ref:'reports-payment'})
+ cookie=second
+ assert(Array.isArray((await data()).hub.statsLog))
+ cookie=adminCookie
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))

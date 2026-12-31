@@ -22,11 +22,11 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 <div class=stage><div class="intro wrap">
 <div class=copy>
 <div class=kicker><i></i> Gaming management</div>
-<h1>Your game.<br><span>Your arena.</span></h1>
-<p>Run competitions, verify scores and publish standings in a dedicated space for your gaming community.</p>
-<div class=buttons><button type=button class=hcbtn onclick="joinLeague()">Join your league <span>→</span></button><button class="hcbtn plain" onclick="contactAdmin()">Want to become an admin?</button></div>
+<h1>Game <span>together.</span></h1>
+<p>One home for your gaming community.</p>
+<div class=buttons><button type=button class=hcbtn onclick="joinLeague()">Join your league <span>→</span></button><button class="hcbtn plain" onclick="contactAdmin()">Become an admin</button></div>
 </div>
-<div class=preview><video class=arenaFilm src="/pitch.mp4" aria-label="Animated football match and final score" muted playsinline loop controls preload=metadata></video></div></div></div>
+<div class=preview><video class=arenaFilm src="/rush.mp4" aria-label="Neon racing game preview" muted playsinline loop controls preload=metadata></video></div></div></div>
 
 
 
@@ -53,9 +53,9 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 
 <div class="wrap reel"><div><div class=kicker>ARCADE PREVIEW</div><h2>Between matches</h2><p>Watch Orbit in motion, then meet the community for your next challenge.</p></div><video class=arenaFilm muted playsinline loop controls preload=metadata aria-label="Orbit arcade animation" src="/orbit.mp4"></video></div>
 <div class="wrap steps" id=how>
-<div><b>01</b><h3>Set up your league</h3><p>Assign players to teams and schedule league or cup fixtures.</p></div>
-<div><b>02</b><h3>Scan the score</h3><p>Players upload a screenshot, review the score and send it to their opponent.</p></div>
-<div><b>03</b><h3>Publish the result</h3><p>Both players confirm the score. Disputes go to the league admin.</p></div>
+<div><b>01</b><h3>Set up your league</h3><p>Invite your players.</p></div>
+<div><b>02</b><h3>Scan the score</h3><p>Upload a screenshot.</p></div>
+<div><b>03</b><h3>Publish the result</h3><p>Confirm results together.</p></div>
 </div>
 <div id=communities class="wrap block">
 <div class=kicker>Community directory</div><h2>Find your league</h2>
@@ -182,6 +182,34 @@ dialog[open],.tenantMenu[open]>div,.chatDock[open]>div,#standingsPreview>section
 .controlPanel h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#587092;margin:20px 10px 6px;border-top:1px solid #e7edf6;padding-top:16px}.panelHead{display:flex;justify-content:space-between;align-items:center;font-size:20px}#brand .panelHead button{width:auto;font-size:24px}
 @keyframes slideIn{from{transform:translateX(45px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#brand .controlPanel>div{animation:none}}
+</style>
+<style>
+#hc{overflow-wrap:anywhere}#hc .wrap>*{min-width:0}
+#hc h1{font-size:clamp(2.1rem,5.1vw,4.35rem);margin:12px 0;line-height:1.05}
+#hc h2{font-size:clamp(1.55rem,3.4vw,2.75rem);line-height:1.13}
+#hc h3{font-size:clamp(1.03rem,2vw,1.32rem)}
+#hc p,#hc .intro p{font-size:clamp(.94rem,1.48vw,1.1rem);line-height:1.5}
+#hc .buttons{margin-top:20px;gap:9px}
+#hc .buttons button{font-size:clamp(.88rem,1.4vw,1rem);padding:12px 18px}
+#hc .steps>div{padding:0}#hc .steps b{display:none}
+#say label.agreement,#privateForm label.agreement,#compose label.agreement{font-size:12px;line-height:1.3;margin:6px 0;gap:6px;font-weight:400}
+:is(#say,#privateForm,#compose) label.agreement input[type=checkbox]{height:14px;width:14px;min-height:14px;min-width:14px;flex:0 0 14px;padding:0}
+.trialRibbon{display:inline-flex;align-items:center;gap:7px;background:#e6efff;color:#194297;max-width:100%;padding:6px 12px;font-size:.8rem;line-height:1.35;border-radius:20px;margin:6px;animation:floatTrial 4s ease-in-out infinite}
+.trialRibbon:before{content:'';width:7px;height:7px;flex:none;background:currentColor;border-radius:50%}
+@keyframes floatTrial{50%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.trialRibbon{animation:none}}
+@media(max-width:760px){
+#nav.bar:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:10px 0;white-space:normal}
+#nav.bar button{padding:10px 1px;min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.18;border-radius:8px;font-size:clamp(.71rem,2.9vw,.9rem)}
+#nav.bar button:not(.selected){background:#eaf1fb;color:#213c62}
+#nav.bar button:last-child:nth-child(3n+1){grid-column:1/-1}
+#hc .intro{padding-top:24px;gap:16px}#hc .intro h1{font-size:clamp(2rem,10vw,3.5rem)}
+#hc .intro p{margin-block:10px}#hc .word{font-size:clamp(.95rem,4.6vw,1.22rem)}
+#hc .buttons button{flex:1 1 auto;padding:11px 9px}
+#hc input,#hc select,#hc form,#hc .preview,#hc .reel video{min-width:0;max-width:100%;box-sizing:border-box}
+#hc .hcbar,#hc .club{flex-wrap:wrap}
+}
+@media(max-width:350px){#nav.bar:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#nav.bar button:last-child{grid-column:1/-1}}
 </style>
 <script>
 let leagues=[]
@@ -474,7 +502,7 @@ function settingsMenu(){
  const h=d.hub,staff=d.admin,member=(d.me.id!=='root'&&!params.has('manage'))
  const chat=h.features.chat?button('Community chat','room()'):''
  const count=h.applications.filter(x=>staff?!x.reply:x.reply).length
- return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
+ return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+button('Records access · '+d.accounts.filter(a=>a.recordsRequested).length,'recordAccess()')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
 }
 function dock(){
  const n=d.hub.members.reduce((s,m)=>s+unseen(m),0)
@@ -529,7 +557,7 @@ async function saveProfile(v){
  sendAction('hub','profile',{...v,visible:!!v.visible})
 }
 function gameLobby(){
- if(!d.hub.arcade)return popup('Quick games','<p>Unlock five quick games and worldwide leaderboards with player reports. Your name, league and best score will appear on the global leaderboard.</p>'+button('View player plans','personalReports()','cta'))
+ if(!d.hub.arcade)return popup('Quick games','<p>Quick games are included with paid communities and individual player subscriptions. Your name, league and best score will appear on the global leaderboard.</p>'+button('View player plans','personalReports()','cta'))
  popup('Quick games','<p>Eight rounds in two minutes. Earn 100 points per correct answer plus a speed bonus. Your best scores are shared across leagues.</p>'+d.hub.arcade.map((g,i)=>'<section class=gameCard>'+row('<b>'+esc(g.title)+'</b>',button('Play','playQuick('+i+')','cta'))+'<details><summary>Worldwide leaderboard</summary>'+ (g.rows.map((x,j)=>row('<span>'+(j+1)+'. '+esc(x.name)+' · '+esc(x.league)+'</span>','<b>'+x.score+'</b>')).join('')||'<p>Set the first score.</p>')+'</details></section>').join(''))
 }
 async function playQuick(game){
@@ -590,13 +618,14 @@ $('question').onsubmit=e=>{e.preventDefault();run(Object.fromEntries(new FormDat
 }
 const field=(k,title,pattern='')=>'<label>'+title+'<input required name="'+k+'" maxlength=70 '+pattern+'></label>'
 function newTenant(){ask('Create community',field('name','Community name')+'<label>Requested plan<select name=plan><option>Starter</option><option>Pro</option><option>Premium</option></select></label><h3>League admin</h3>'+emailField()+field('slug','Address · lowercase letters, numbers and hyphens','pattern="[a-z0-9][a-z0-9\\-]{1,39}"')+'<p>Your chosen plan starts immediately. Save the temporary password on the next screen.</p>',v=>sendAction('platform','create',v),'Create community')}
-function newCompetition(){
- popup('Create competition','<form id=draw>'+field('name','Competition name')+'<label>Format<select name=format><option>League</option><option>Cup</option><option>Champions Cup</option></select></label><label>First matchday<input name=start required type=date value="'+new Date().toISOString().slice(0,10)+'"></label><div id=qual hidden><label>Qualifiers per team<select name=games><option>3</option><option>4</option><option>5</option></select></label><label>Knockout field<select name=qualify><option value="">Automatic · up to 16</option><option value=16>Round of 16</option><option value=8>Quarter-finals</option><option value=4>Semi-finals</option><option value=2>Final</option></select></label><small>Ranked by points, goal difference, goals scored, then entry order. Odd fields need four qualifiers per team.</small></div><p id=modeHelp></p><button type=button id=pickAll>Select all</button><div style="max-height:230px;overflow:auto">'+(d.teams.map(t=>'<label><input style="width:auto" type=checkbox name=entries value="'+esc(t.id)+'"> '+esc(t.name)+'</label>').join('')||'<p>Add teams first.</p>')+'</div><button class=cta>Generate fixtures</button></form>')
+function newCompetition(id=''){
+ const existing=d.catalog.active.find(x=>x.id===id)
+ popup(existing?'Schedule '+esc(existing.title):'Create competition','<form id=draw>'+(existing?'':field('name','Competition name'))+'<label>Format<select name=format><option>League</option><option>Cup</option><option>Champions Cup</option></select></label><label>First matchday<input name=start required type=date value="'+new Date().toISOString().slice(0,10)+'"></label><div class=pair><label>Duration<input type=number min=1 max=104 name=length required value=8></label><label>Unit<select name=unit><option value=weeks>Weeks</option><option value=months>Months</option></select></label></div><small>Rounds are spread across your dates. Knockout pairings update automatically after results.</small><div id=qual hidden><label>Qualifiers per team<select name=games><option>3</option><option>4</option><option>5</option></select></label><label>Knockout field<select name=qualify><option value="">Automatic · up to 16</option><option value=16>Round of 16</option><option value=8>Quarter-finals</option><option value=4>Semi-finals</option><option value=2>Final</option></select></label><small>Ranked by points, goal difference, goals scored, then entry order. Odd fields need four qualifiers per team.</small></div><p id=modeHelp></p><button type=button id=pickAll>Select all</button><div style="max-height:230px;overflow:auto">'+(d.teams.map(t=>'<label><input style="width:auto" type=checkbox name=entries value="'+esc(t.id)+'"> '+esc(t.name)+'</label>').join('')||'<p>Add teams first.</p>')+'</div><button class=cta>Generate fixtures</button></form>')
  const form=$('draw')
  $('pickAll').onclick=()=>{const list=[...form.querySelectorAll('[name=entries]')],all=list.every(x=>x.checked);for(const input of list)input.checked=!all;$('pickAll').textContent=all?'Select all':'Clear selection'}
- form.onchange=()=>{const mode=form.elements.format.value;$('qual').hidden=mode!=='Champions Cup';$('modeHelp').textContent=mode==='League'?'Home and away, one round per day. All selected teams share one table.':mode==='Cup'?'Single elimination. Byes fill uneven brackets. Include penalties in tied matches.':'Qualifying games followed by seeded knockouts.'}
+ form.onchange=()=>{form.elements.namedItem('length').max=form.elements.unit.value==='weeks'?104:24;const mode=form.elements.format.value;$('qual').hidden=mode!=='Champions Cup';$('modeHelp').textContent=mode==='League'?'Automatic home and away fixtures. All selected teams share one table.':mode==='Cup'?'Single elimination. Byes fill uneven brackets. Include penalties in tied matches.':'Qualifying games followed by seeded knockouts.'}
  form.onchange()
- form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);sendAction('competition','create',{...Object.fromEntries(f),entries:f.getAll('entries')})}
+ form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);sendAction('competition',existing?'generate':'create',{id,...Object.fromEntries(f),entries:f.getAll('entries')})}
 }
 function stamp(v){return new Date(v).toLocaleString()}
 function cookies(){
@@ -700,7 +729,7 @@ const paths={
 }
 function notices(){
  if(consoleMode)return d.network.flatMap(t=>[...t.alerts,...t.support,...t.orders.map(o=>({at:o.at,text:o.label+' · '+o.status}))].map(x=>({...x,league:t.name})))
- return [...d.hub.alerts,...d.hub.applications.filter(x=>!d.admin&&x.reply).map(x=>({id:x.id,at:x.replied,text:'Join request · '+x.dest+' · '+x.reply})),...d.hub.support.filter(x=>x.reply).map(x=>({...x,text:x.reply,at:x.replied}))]
+ return [...(d.hub.trialNotices||[]),...d.hub.alerts,...d.hub.applications.filter(x=>!d.admin&&x.reply).map(x=>({id:x.id,at:x.replied,text:'Join request · '+x.dest+' · '+x.reply})),...d.hub.support.filter(x=>x.reply).map(x=>({...x,text:x.reply,at:x.replied}))]
 }
 const seenKey=()=>marker(consoleMode?'owner-notices':'league-notices')
 const noticeKey=x=>JSON.stringify([x.id,x.at,x.league,x.replied])
@@ -827,18 +856,23 @@ function homeSetup(){
  nodes.forEach((n,i)=>{if(!n.parentElement.closest('.word,#pricing')&&Object.hasOwn(h.copy,'c'+i)&&(!n.parentElement.closest('#pricing')||n.parentElement.matches('#pricing h2,#pricing .kicker')||h.schema===10&&!n.parentElement.closest('[data-price],.price')&&!h.copy['c'+i].includes('₦')))n.nodeValue=' '+h.copy['c'+i]+' '})
  }).catch(()=>{})
 }
+function requestRecords(){sendAction('hub','recordRequest',{})}
+function recordAccess(){
+ const people=d.accounts.filter(a=>a.role==='User').sort((a,b)=>Number(!!b.recordsRequested)-Number(!!a.recordsRequested))
+ popup('Stats & records access',people.map(a=>'<div class=line>'+row('<strong>'+esc(a.name)+'</strong>',action(a.rights?.records?'Revoke grant':'Grant access','recordDecision',a.id,a.rights?.records?'no':'yes'))+(a.recordsRequested?'<small>Requested '+stamp(a.recordsRequested)+'</small>'+action('Decline','recordDecision',a.id,'no'):'')+'</div>').join('')||'<p>No players yet.</p>')
+}
+function recordDecision(id,value){sendAction('hub','recordDecision',{id,enabled:value==='yes'})}
 function personalReports(){
  const h=d.hub,o=h.personalOrder
- if(!h.statsLog)return popup('Player reports','<p>Individual player reports are currently unavailable. Contact your league admin for help.</p>')
  if(!h.statsLog){
  const intro='<p>See your personal upload history and competition leaders. Statistics are retained while access is inactive. Contact support to arrange payment.</p>'
- if(o)popup('Player reports',intro+'<b>Awaiting payment confirmation</b>')
- else ask('Player reports',intro+chooseTerm(500),v=>sendAction('hub','subscribe',v),'Request subscription')
+ if(o?.status==='Pending')popup('Player reports',intro+'<b>Awaiting payment confirmation</b>')
+ else popup('Stats & records',intro+(d.me.recordsRequested?'<p>Admin request pending</p>':button('Request admin access','requestRecords()'))+button('Buy records plan','renewReport()','cta'))
  return
  }
  popup('Player reports',(o?'<p>Access through '+stamp(o.until)+'</p>':'')+(h.pendingPlayer?'<b>Renewal awaiting confirmation</b>':button('Renew subscription','renewReport()','cta'))+historyStats())
 }
-function renewReport(){ask('Renew player subscription','<p>On approval, the new term starts when your current subscription ends.</p>'+chooseTerm(500),v=>sendAction('hub','subscribe',v),'Request renewal')}
+function renewReport(){ask('Records plan','<p>'+esc(d.hub.config.instructions)+' Super Admin confirms your payment manually. Unused time carries over.</p>'+chooseTerm(500),v=>sendAction('hub','subscribe',v),'Request payment verification')}
 function historyStats(){
  const records=d.hub.statsLog
  if(!records)return ''
@@ -883,8 +917,8 @@ function filteredEvents(){
  const entry=e=>{
  const current=e.id===d.catalog.selected
  const label=(e.closed?'Archived · '+when(e.closed):'Active')+(e.format?' · '+esc(e.format):'')
- const progress=e.total==null?'':'<small>'+e.played+' of '+e.total+' fixtures played</small>'
- const controls=!e.id?'<small>Full history requires Pro or Premium</small>':(current?button('View overview',"show('Overview')"):'<a class=eventOpen href="'+base+'&event='+encodeURIComponent(e.id)+'&from=list">Open →</a>')+(d.admin&&!e.closed?action('Edit','eventDialog',e.id,'edit')+action('Archive','eventDialog',e.id,'archive'):'')
+ const progress=e.period?'<small>'+esc(e.period)+' · '+esc(e.start)+' to '+esc(e.end)+' · '+e.played+'/'+e.total+' played</small>':e.total==null?'':'<small>'+e.played+' of '+e.total+' fixtures played</small>'
+ const controls=!e.id?'<small>Full history requires Pro or Premium</small>':(current?button('View overview',"show('Overview')"):'<a class=eventOpen href="'+base+'&event='+encodeURIComponent(e.id)+'&from=list">Open →</a>')+(d.admin&&!e.closed?(!e.total&&e.format==='Manual'?action('Generate fixtures','newCompetition',e.id,''):'')+action('Edit','eventDialog',e.id,'edit')+action('Archive','eventDialog',e.id,'archive'):'')
  return '<article class="line eventRow"><div><b>'+esc(e.title)+'</b>'+(current?' <span class=tag>Current</span>':'')+'<small>'+label+'</small>'+progress+'</div><div class=actions>'+controls+'</div></article>'
  }
  return '<small role=status>'+list.length+' of '+competitionItems().length+' competitions</small>'+(list.map(entry).join('')||'<p>No competitions match these filters.</p>')
@@ -944,6 +978,7 @@ function chargeSettings(){
 }
 function accessWindow(slug){ask('Extend free access','<label>Additional days<input name=days type=number min=1 max=365 required value=7></label>',v=>sendAction('platform','extend',{slug,days:+v.days}),'Extend trial')}
 function billingBadge(b){
+ if(b.state==='Trial')return '<span class=trialRibbon>Trial · '+Math.ceil(Math.max(0,b.trialEnd-Date.now())/86400000)+' days left · '+when(b.trialEnd)+(b.blocked?' · Uploads restricted':'')+'</span>'
  return '<div class="billState '+(b.locked||b.overdue||b.blocked?'attention':'')+'"><strong>'+esc(b.state)+' · '+esc(b.plan)+'</strong> '+(b.state==='Trial'?Math.ceil(Math.max(0,b.trialEnd-Date.now())/86400000)+' days left · ':'')+(b.metering?'Usage billing':b.locked?'Renew to resume editing':'Until '+when(b.until))+(b.overdue?' · Overdue '+priceLabel(b.due):'')+(b.blocked?' · Uploads restricted':'')+'</div>'
 }
 function billingPage(){
@@ -1026,7 +1061,8 @@ async function chooseDevice(k,on){
  }catch(e){$('error').textContent=e.message}
 }
 function alertChanges(v){
- if(!d?.me||!v.me||v.version<=d.version||v.version<=lastPing)return
+ const reminder=v.hub?.trialNotices?.at(-1)?.id!==d?.hub?.trialNotices?.at(-1)?.id
+ if(!d?.me||!v.me||!reminder&&(v.version<=d.version||v.version<=lastPing))return
  const old=d,before=activityCounts(),pref=devicePrefs()
  let after
  try{d=v;after=activityCounts()}finally{d=old}
@@ -1161,7 +1197,7 @@ if(!force&&$('modal').open&&$('roomFeed')&&!v.hub?.features.chat){stopRoom();clo
 if(!force&&$('modal').open&&$('roomFeed')&&d?.hub?.muted!==v.hub?.muted){d=v;render();room();return}
 if(!force&&$('modal').open&&$('thread')&&d?.version!==v.version){const draft=$('compose').elements.text.value;const mode=$('compose').dataset.mode;d=v;render();messages(mode);$('compose').elements.text.value=draft;return}if(!force&&$('modal').open&&$('privateLog')&&v?.hub?.features.direct===false){$('modal').close();$('modal').innerHTML='';d=v;render();return}
 if(!force&&((d?.hub?.statsLog&&!v.hub?.statsLog)||(d?.hub?.features.direct&&!v.hub?.features.direct)||(!d?.hub?.muted&&v.hub?.muted))){$('modal').close();$('modal').innerHTML='';d=v;render();return}
-if(!force&&!d?.locked&&($('modal').open||d?.hub?.balance?.state===v.hub?.balance?.state&&d?.version===v.version&&d.me?.id===v.me?.id&&d.office?.limits.plan===v.office?.limits.plan&&d.allowance?.month===v.allowance?.month))return;d=v;render()}
+if(!force&&!d?.locked&&($('modal').open||d?.hub?.trialNotices?.at(-1)?.id===v.hub?.trialNotices?.at(-1)?.id&&d?.hub?.balance?.state===v.hub?.balance?.state&&d?.version===v.version&&d.me?.id===v.me?.id&&d.office?.limits.plan===v.office?.limits.plan&&d.allowance?.month===v.allowance?.month))return;d=v;render()}
 const edit=(type,id='',label='Edit')=>d.admin&&!(type==='matches'&&d.hub.format&&!id)&&(!d.catalog.closed||type==='account')&&!(type==='matches'&&reportFor(id))?button(label,"openEditor('"+type+"','"+id+"')"):''
 const order=(a,b)=>a.date.localeCompare(b.date)
 function calculate(){
@@ -1198,7 +1234,7 @@ function limitedPage(){
  $('nav').hidden=true
  $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings','<h4>Community</h4>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Plans & billing','playerPlan()')+button('Export my personal data','personalFile()'))+button('Support & WhatsApp','supportBot()')+button('Sign out',"post('/logout',{})"))
  const records=d.admin&&d.catalog.active.length?'<section><h3>Archive past competitions</h3>'+d.catalog.active.map(e=>row(esc(e.title),action('Archive','legacyArchive',e.id,''))).join('')+'</section>':''
- $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.admin&&tab==='Plans & billing'?billingPage():friendlyList()+records)
+ $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.hub.arcade?button('Quick games','gameLobby()'):'')+(d.admin&&tab==='Plans & billing'?billingPage():friendlyList()+records)
 }
 function render(){
 if(!fx){fx={code:'USD',rate:1};window.fetch(endpoint('/currency')).then(r=>r.json()).then(v=>{if(v?.code&&d&&!d.locked){fx=v;render()}}).catch(()=>{})}
@@ -1237,9 +1273,9 @@ case 'Teams':html+='<div class=cards>'+(stats.map(t=>'<section><h3>'+badge(t)+'<
 case 'Rules':html+='<section><p>'+esc(s.rules)+'</p></section>';break
 case 'Calendar':html+=calendarView();break
 case 'Fixtures':case 'Results':html+='<section>'+games(tab==='Fixtures'?upcoming:results)+'</section>';break
-case 'Tournament':html+='<section><h2>Cup fixtures & results</h2>'+games([...upcoming,...results].filter(m=>m.stage!=='League'))+'</section>';break
+case 'Tournament':{const e=competitionItems().find(x=>x.id===d.catalog.selected);if(e?.period)html+='<section>'+esc(e.period)+' · '+esc(e.start)+' to '+esc(e.end)+'</section>'}html+='<section><h2>Cup fixtures & results</h2>'+games([...upcoming,...results].filter(m=>m.stage!=='League'))+'</section>';break
 default:
-if(!d.hub.leaders){html+='<section><h2>Unlock competition statistics</h2>'+(d.admin?'<p>Included with Pro and Premium.</p>'+go('Plans & billing','Compare plans','cta'):'<p>Get goal, passing, possession and goalkeeper rankings with player reports.</p>'+button('Player reports','personalReports()','cta'))+'</section>';break}
+if(!d.hub.leaders){html+='<section><h2>Unlock competition statistics</h2>'+(d.admin?'<p>Included with paid community plans.</p>'+go('Plans & billing','Compare plans','cta'):'<p>Get goal, passing, possession and goalkeeper rankings with player reports.</p>'+button('Player reports','personalReports()','cta'))+'</section>';break}
 html+=button('Competition leaders','showRankings()','cta')
 let league=played.filter(m=>m.stage==='League')
 html+='<p>League matches only · '+league.length+' played · '+league.reduce((a,m)=>a+m.a+m.b,0)+' goals</p><div class=cards>'
