@@ -1,3 +1,4 @@
+.preview-mongo/
 .env*
 .vercel/
 node_modules/
