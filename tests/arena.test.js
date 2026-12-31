@@ -29,6 +29,7 @@ test('Arena API with MongoDB',async t=>{
  assert((await call(api+'staff',{email,password})).change)
  assert((await call(api+'staff',{email,password,newPassword})).console)
  const view=await call(api+'data&console=1')
+ const ownerCookie=cookie
  const item={slug:'alpha',name:'Alpha',email:'alpha@example.org',username:'alpha',country:'US',phone:'+12025550101'}
  const account=await call(api+'platform&console=1',{version:view.version,type:'create',item})
  assert(account.temporary)
@@ -43,6 +44,7 @@ test('Arena API with MongoDB',async t=>{
  await call(api+'data&tenant=wngn',null,401)
  const admin=await call(api+'data&tenant=alpha')
  assert(admin.admin)
+ const adminCookie=cookie
  const user={username:'player',name:'Player',email:'player@example.org',team:'new',teamName:'First FC',role:'User',division:'Elite',country:'US',phone:'+12025550102'}
  const player=await call(api+'account&tenant=alpha',{version:admin.version,type:'create',item:user})
  cookie=''
@@ -50,6 +52,51 @@ test('Arena API with MongoDB',async t=>{
  await call(api+'hub&tenant=alpha',{type:'chat',item:{text:'Team chat'}})
  assert.equal((await call(api+'history&tenant=alpha')).messages.at(-1).text,'Team chat')
  const {state,save}=await import('../lib/store.mjs')
+ const first=cookie
+ cookie=''
+ const other={...user,confirmed:true,username:'second',email:'second@example.org',phone:'+12025550103',name:'Second',teamName:'Second FC',password}
+ await call(api+'newsletter',{email:other.email,confirmed:true})
+ await call(api+'signup',other)
+ assert((await call(api+'join',other)).waiting)
+ await call(api+'waiting',{slug:'alpha',message:'Hi'})
+ await call(api+'data&tenant=alpha',null,401)
+ const data=()=>call(api+'data&tenant=alpha')
+ const hub=async(type,item,status)=>call(api+'hub&tenant=alpha',{type,item,version:(await data()).version},status)
+ cookie=adminCookie
+ const request=(await data()).hub.applications.find(x=>x.guest)
+ await hub('admit',{id:request.id,decision:'Accepted'})
+ cookie=''
+ assert.equal((await call(api+'join',other)).slug,'alpha')
+ const second=cookie,peer=(await data()).me.id
+ cookie=first
+ await hub('friendly',{step:'invite',peer,date:new Date(Date.now()+3600000).toISOString()})
+ const id=(await data()).hub.friendlies[0].id
+ cookie=second
+ await hub('friendly',{id,step:'Scheduled'})
+ await hub('friendly',{id,step:'score',a:1,b:2})
+ await hub('friendly',{id,step:'Confirmed'},403)
+ cookie=first
+ await hub('friendly',{id,step:'Confirmed'})
+ cookie=ownerCookie
+ const consoleView=await call(api+'data&console=1')
+ assert.equal(consoleView.allGames.find(x=>x.slug==='alpha').friendlies[0].status,'Confirmed')
+ assert.equal(consoleView.inbox[0].email,other.email)
+ const platform=async(type,item,status)=>call(api+'platform&console=1',{version:(await call(api+'data&console=1')).version,type,item},status)
+ await platform('plan',{slug:'alpha',plan:'Pro'})
+ const deputy={name:'Assistant',email:'assistant@example.org',country:'US',phone:'+12025550104',username:'assistant'}
+ const invite=await platform('deputy',deputy)
+ cookie=''
+ assert((await call(api+'join',{email:deputy.email,password:invite.temporary,newPassword})).console)
+ await platform('deputy',{remove:true},403)
+ const deputyCookie=cookie
+ cookie=ownerCookie
+ await platform('deputy',{remove:true})
+ cookie=deputyCookie
+ await call(api+'data&console=1',null,401)
+ cookie=adminCookie
+ assert.equal((await data()).hub.plan,'Pro')
+ assert((await data()).office.analytics)
+ await call(api+'contact',{confirmed:true,authorized:'on',phone:'+12025550105',name:'Test Admin',email:'contact@example.org',platform:'Discord',url:'https://example.org',community:'Gaming',message:'I manage this public gaming group.'})
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))
