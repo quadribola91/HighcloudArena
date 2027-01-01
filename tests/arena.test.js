@@ -215,7 +215,7 @@ test('Arena API with MongoDB',async t=>{
  cookie=adminCookie
  const firstId=existing.find(a=>a.name==='Player').id
  const secondId=peer
- const fixture={stage:'Co-op',home:'derived',away:'derived',a:'',b:'',date:'2027-01-12',rosterHome:[firstId,extraIds[0]],rosterAway:[secondId,extraIds[1],extraIds[2]]}
+ const fixture={stage:'Co-op',home:'derived',away:'derived',a:'',b:'',date:(new Date().getUTCFullYear()-1)+'-12-01',rosterHome:[firstId,extraIds[0]],rosterAway:[secondId,extraIds[1],extraIds[2]]}
  const createMatch=async(item,status)=>call(api+'save&tenant=alpha',{type:'matches',version:(await data()).version,item},status)
  await createMatch({...fixture,rosterAway:[firstId,extraIds[1]]},400)
  await createMatch(fixture)
@@ -244,6 +244,70 @@ test('Arena API with MongoDB',async t=>{
  await report('submit',{id:delegated.id,onBehalf:firstId,a:1,b:0})
  const published=(await data()).reports.find(r=>r.id===delegated.id)
  assert.equal(published.status,'Resolved');assert.equal(published.onBehalf,firstId)
+ // Every authenticated player can see cross-tenant rankings without a paid records entitlement.
+ const awardYear=new Date().getUTCFullYear()-1
+ cookie=first
+ const leaderboard=await call(api+'leaderboard&tenant=alpha&year='+awardYear)
+ assert.equal(leaderboard.communities.find(x=>x.slug==='alpha').played,2)
+ assert.equal(leaderboard.coop.find(x=>x.name==='Player').played,2)
+ assert(!JSON.stringify(leaderboard).includes(user.email))
+ await call(api+'leaderboard&tenant=alpha',{version:(await data()).version,type:'publish',item:{year:awardYear}},403)
+ await call(api+'coop-schedule&tenant=alpha',null,403)
+ cookie=''
+ await call(api+'leaderboard&tenant=alpha&year='+awardYear,null,401)
+ cookie=ownerCookie
+ const schedule=await call(api+'coop-schedule&console=1')
+ assert(schedule.some(m=>m.id===match.id&&m.format==='2v3'))
+ const ownerData=()=>call(api+'data&console=1')
+ const publish=async(year,status)=>call(api+'leaderboard&console=1',{version:(await ownerData()).version,type:'publish',item:{year}},status)
+ await publish(new Date().getUTCFullYear(),400)
+ await publish(awardYear)
+ await publish(awardYear,409)
+ assert((await call(api+'leaderboard&console=1&year='+awardYear)).awards.categories.some(a=>a.winners.length))
+ cookie=adminCookie
+ const cup=await call(api+'competition&tenant=alpha',{type:'create',version:(await data()).version,item:{name:'Co-op alongside Cup',format:'Cup',start:new Date().toISOString().slice(0,10),length:4,unit:'weeks',entries:(await data()).teams.slice(0,4).map(x=>x.id)}})
+ const eventPath='&event='+cup.event
+ const cupData=()=>call(api+'data&tenant=alpha'+eventPath)
+ const pre=(await cupData()).matches
+ await call(api+'save&tenant=alpha'+eventPath,{type:'matches',version:(await cupData()).version,item:{...fixture,date:new Date().toISOString().slice(0,10)}})
+ const after=(await cupData()).matches
+ assert.equal(after.length,pre.length+1)
+ assert.deepEqual(after.filter(m=>!m.rosters),pre)
+ assert(after.some(m=>m.rosters))
+ // Moderation is evidence-based, tenant scoped, auditable and revocable.
+ const targetId=extraIds[3]
+ const reviews=()=>call(api+'account-review&tenant=alpha')
+ const review=async(decision,status,reason='Reviewed match evidence and account identity.')=>call(api+'account-review&tenant=alpha',{version:(await data()).version,type:'review',item:{id:targetId,decision,reason}},status)
+ cookie=first
+ await call(api+'account-review&tenant=alpha',null,403)
+ await review('revoke',403)
+ cookie=adminCookie
+ assert((await reviews()).some(a=>a.id===targetId))
+ await review('flag',400,'Short')
+ await review('flag')
+ await review('remove-rights')
+ await review('revoke')
+ assert.equal((await reviews()).find(a=>a.id===targetId).active,false)
+ cookie=extraCookies[3]
+ await call(api+'data&tenant=alpha',null,401)
+ cookie=adminCookie
+ await review('restore')
+ assert.equal((await reviews()).find(a=>a.id===targetId).active,true)
+ assert.equal((await reviews()).find(a=>a.id===targetId).history.length,4)
+ // Network announcements have owner-only publication and are visible across tenant plans.
+ cookie=ownerCookie
+ await platform('announcement',{title:'Arena Cup',body:'Registration opens when payment processing is enabled.',kind:'Tournament',entry:'Paid',coins:10,date:''})
+ const announcement=(await ownerData()).arenaNews[0]
+ assert.equal(announcement.coins,10)
+ cookie=first
+ assert.equal((await data()).arenaNews[0].id,announcement.id)
+ cookie=ownerCookie
+ await platform('announcement',{id:announcement.id,withdraw:true})
+ cookie=first
+ assert(!(await data()).arenaNews.some(n=>n.id===announcement.id))
+ cookie=adminCookie
+
+
  // Mail delivery is mocked at the external provider boundary; setup still uses
  // real database state, same-origin API, expiry and password authentication.
  const mail=[],realFetch=global.fetch
