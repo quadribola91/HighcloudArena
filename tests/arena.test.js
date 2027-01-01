@@ -244,6 +244,29 @@ test('Arena API with MongoDB',async t=>{
  await report('submit',{id:delegated.id,onBehalf:firstId,a:1,b:0})
  const published=(await data()).reports.find(r=>r.id===delegated.id)
  assert.equal(published.status,'Resolved');assert.equal(published.onBehalf,firstId)
+ // Mail delivery is mocked at the external provider boundary; setup still uses
+ // real database state, same-origin API, expiry and password authentication.
+ const mail=[],realFetch=global.fetch
+ process.env.RESEND_API_KEY='test-only'
+ process.env.HIGHCLOUD_FROM='Arena <setup@example.org>'
+ global.fetch=async(url,opts)=>{
+  if(String(url)==='https://api.resend.com/emails'){mail.push(JSON.parse(opts.body));return new Response('{}',{status:200})}
+  return realFetch(url,opts)
+ }
+ try{
+  cookie=adminCookie
+  const setupUser={...user,username:'inviteuser',name:'Invited Player',email:'invite@example.org',phone:'+12025550220',teamName:'Invite FC',division:'Division A'}
+  const response=await call(api+'account&tenant=alpha',{version:(await data()).version,type:'create',item:setupUser})
+  assert.equal(response.mailed,true);assert.equal(response.adminMailed,true);assert.equal(response.temporary,undefined)
+  assert.equal(mail.length,2);assert.deepEqual(mail[0].to,[setupUser.email]);assert.deepEqual(mail[1].to,[item.email])
+  const setupToken=/#[s]etup=([A-Za-z0-9_-]{43})/.exec(mail[0].text)[1]
+  assert(!mail[1].text.includes(setupToken));assert(!(await data()).accounts.find(a=>a.email===setupUser.email).setupInvite)
+  cookie=''
+  await call(api+'setup-account',{email:setupUser.email,setupToken,newPassword})
+  await call(api+'setup-account',{email:setupUser.email,setupToken,newPassword},403)
+  assert.equal((await call(api+'join',{email:setupUser.email,password:newPassword})).slug,'alpha')
+ }finally{global.fetch=realFetch;delete process.env.RESEND_API_KEY;delete process.env.HIGHCLOUD_FROM}
+ cookie=adminCookie
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))
