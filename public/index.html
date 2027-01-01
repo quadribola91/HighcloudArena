@@ -12,12 +12,13 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 #hc{background:white;color:#102348;font:16px/1.55 "Segoe UI",Arial,sans-serif}#hc a{color:inherit;text-decoration:none}#hc .wrap{width:min(1180px,90%);margin:auto}#hc .hcbar,#hc .word,#hc .links,#hc .buttons,#hc .kicker,#hc .club{display:flex;align-items:center}#hc .hcbar{padding:22px 0;justify-content:space-between}#hc .word{font-size:25px;font-weight:800;letter-spacing:-1.2px;gap:6px}#hc .word span{font-size:11px;background:#e7eeff;color:#214ddd;padding:3px 5px;border-radius:5px;letter-spacing:.8px}#hc .links{gap:34px;font-weight:600;font-size:15px}#hc .links a:hover{color:#2454e4}#hc .hcbtn{display:inline-flex;justify-content:center;align-items:center;gap:14px;border-radius:11px;background:#214ee5;color:white;font-weight:650;padding:14px 22px;font-size:15px;transition:.2s}#hc .dark{background:#102348;padding:11px 19px}#hc .plain{background:#fff;border:1px solid #ccd7ea;color:#142851}#hc .hcbtn:hover{transform:translateY(-2px);box-shadow:0 5px 18px #14328122}#hc .stage{background:radial-gradient(ellipse at 80% 60%,#c8ddff,transparent 55%),linear-gradient(110deg,#f7faff,#e8f1ff);border-block:1px solid #e3ebfb}#hc .intro{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;padding:48px 0;gap:10px}#hc .kicker{color:#234eca;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750;gap:10px}#hc i{width:9px;height:9px;background:#13af8b;border-radius:50%;box-shadow:0 0 0 4px #d5f4ed}#hc h1{font-size:clamp(48px,5.75vw,82px);letter-spacing:-.065em;line-height:1.02;margin:22px 0;font-weight:800}#hc h1 span{color:#2453e3}#hc p{color:#50617b;white-space:normal;margin:8px 0}#hc .copy p{font-size:19px;max-width:490px}#hc .buttons{gap:12px;flex-wrap:wrap;margin-top:30px}#hc .steps,#hc .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}#hc .steps{padding:48px 0;border-bottom:1px solid #dee7f6}#hc .steps>div{padding:0 12px 0 54px;position:relative}#hc .steps b{position:absolute;left:0;top:0;color:#2554e3;background:#eaf0ff;border-radius:11px;padding:9px}#hc h3{font-size:21px;letter-spacing:-.7px;margin:4px 0}#hc .block{padding:68px 0}#hc h2{font-size:clamp(31px,3vw,46px);letter-spacing:-1.5px;margin:8px 0}#hc .club,#hc .tiers>div{border:1px solid #d9e3f2;padding:22px;border-radius:18px;background:white}#hc .club{gap:15px;font-size:21px;font-weight:700;margin-top:14px}#hc .club span{margin-left:auto;color:#204ed8;font-size:15px}#hc .club:hover{border-color:#214ee5}#hc .club img{width:54px;height:54px;object-fit:cover;border-radius:50%}#hc #pricing{background:#f3f7ff}#hc .tiers{margin-top:34px}#hc .tiers>div{padding:30px;display:flex;flex-direction:column}#hc .tiers>div:nth-child(2){border:2px solid #2856e9}#hc .price{font-size:35px;font-weight:750}#hc .price span{font-size:14px;color:#566789}#hc ul{list-style:none;padding:0;line-height:2}#hc li:before{content:"✓";color:#008968;margin-right:9px;font-weight:bold}#hc .tiers a{margin-top:auto}#hc .tiers p{font-size:14px}#hc .preview svg{display:block}
 @media(max-width:900px){#hc .links{display:none}#hc .steps,#hc .tiers{grid-template-columns:1fr}#hc .intro{grid-template-columns:1fr;padding:44px 0 14px}#hc .preview{max-width:460px;width:100%;margin:auto}#hc .copy{text-align:center}#hc .buttons,#hc .kicker{justify-content:center}#hc .copy p{margin:auto}#hc .block{text-align:center}#hc .tiers{text-align:left}#hc .club{flex-wrap:wrap}#hc .hcbar{font-size:13px}#hc .block{padding:44px 0}}
 @media(max-width:500px){#hc .word{font-size:19px;gap:3px}#hc .word svg{width:30px}#hc .hcbtn{padding:12px;font-size:13px;gap:6px}#hc h1{font-size:12.1vw}#hc .copy p{font-size:16px}#hc .buttons{gap:6px}#hc .hcbar{padding:15px 0}#hc .dark{font-size:12px;padding:9px}#hc .club{padding:14px}}
+.passwordField{display:block;position:relative}.passwordField input{padding-inline-end:54px}.passwordField .passwordToggle{position:absolute;right:5px;top:9px;width:42px;height:38px;display:grid;place-items:center;border:0;background:transparent;padding:5px;color:inherit}.passwordField .passwordToggle:focus-visible{outline:2px solid #38a3a5;outline-offset:1px}
 </style>
 <div id="hc" hidden>
 <div class="hcbar wrap">
 <a class=word href="/" aria-label="HighCloudInc Arena home"><svg width="43" height="38" viewBox="0 0 46 40" aria-hidden="true"><path fill="#2758ed" d="M1 35 13 5h10L11 35zm21 0L34 5h10L32 35z"/><path fill="#1fb99a" d="M10 24l4-9h23l-4 9z"/></svg>HighCloudInc <span>Arena</span></a>
 <div class=links><a href="#how">How it works</a><a href="#communities">Communities</a><a href="#pricing">Plans</a><a href="#contact">Contact</a></div>
-<button class="hcbtn dark" style="padding:12px;border-radius:50%;border:0" aria-label="Sign in" title="Sign in" onclick="chooseLogin()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></button>
+<button class="arenaTheme" type=button title="Switch light or dark theme" aria-label="Switch theme" onclick="toggleArenaTheme()">◐</button><button class="hcbtn dark" style="padding:12px;border-radius:50%;border:0" aria-label="Sign in" title="Sign in" onclick="chooseLogin()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></button>
 </div>
 <div class=stage><div class="intro wrap">
 <div class=copy>
@@ -54,8 +55,8 @@ section,dialog{background:white;border:1px solid #e0e7ef;box-shadow:0 5px 18px #
 <div><h3>Want to become an admin?</h3><p>Tell us about your community and the league you want to run.</p><button class=hcbtn onclick="contactAdmin()">Contact us →</button><br><a href="tel:+2349058824643">+234 905 882 4643</a><br><a href="mailto:technologies.highcloud@gmail.com">technologies.highcloud@gmail.com</a></div>
 <div><h3>League newsletter</h3><p>Get product updates and new season announcements.</p><form id=newsletter><input type=email name=email required maxlength=254 autocomplete=email placeholder="Your email address" aria-label="Newsletter email"><button class=hcbtn>Subscribe →</button></form><small id=subscription role=status></small><br><a href="mailto:technologies.highcloud@gmail.com?subject=Unsubscribe">Unsubscribe by email</a></div>
 </div><div class=hcbar><span>© <span id=year></span> HighCloudInc Arena. All rights reserved.</span><a href="#how">How it works</a><a href="#">Back to top ↑</a></div></div></footer></div>
-<div id="workspace" hidden>
-<div style="background:#0d2637;color:#fff"><div class=bar style="padding:7px 0;font-size:12px"><span style="letter-spacing:.6px;font-weight:700"><a href="/" style="color:white;text-decoration:none">HighCloudInc <span style="color:#f4d58e">Arena</span> ↗</a></span><span id=ownerLink>Community leagues</span></div></div><header><div class=bar id=brand></div><nav class=bar id=nav></nav></header><main id=app>Loading league…</main></div><style>
+<button id=publicHelp hidden type=button class=arenaPublicSupport aria-label="Arena help" title="Arena help" onclick="publicHelp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg></button><div id="workspace" hidden>
+<div style="background:#0d2637;color:#fff"><div class=bar style="padding:7px 0;font-size:12px"><span style="letter-spacing:.6px;font-weight:700"><a href="/" onclick="if(d?.me){event.preventDefault();if(!consoleMode)show('Overview')}" style="color:white;text-decoration:none">HighCloudInc <span style="color:#f4d58e">Arena</span> ↗</a></span><span id=ownerLink>Community leagues</span><button class=arenaTheme type=button onclick="toggleArenaTheme()" aria-label="Switch light or dark theme" title="Switch theme">◐</button></div></div><header><div class=bar id=brand></div><nav class=bar id=nav></nav></header><main id=app>Loading league…</main></div><style>
 #hc video.arenaFilm{width:100%;display:block;aspect-ratio:7/5;border-radius:22px;background:#091633}#hc .reel{display:flex;align-items:center;gap:5%;padding-block:32px}#hc .reel video{width:46%;max-width:430px}#hc .reel h2{font-size:clamp(26px,4vw,40px);margin:.3em 0}#hc .preview{transform:none;overflow:hidden}#hc .reel p{color:#51627a}#hc button,#hc a,#hc svg,button,.alertIcon svg{transition:transform .2s,box-shadow .2s,background .2s}button:hover svg,#hc a:hover svg{transform:scale(1.09)}#hc button:active,button:active{transform:scale(.97)}@media(max-width:650px){#hc .reel{flex-direction:column}#hc .reel video{width:100%}}
 #spinner:not([hidden]),body:has(#spinner:not([hidden])) dialog[open]::before{content:"";display:block;position:fixed;top:22px;right:24px;width:24px;height:24px;border:4px solid #cbd9fe;border-top-color:#2352da;z-index:9999;border-radius:50%;animation:hcspin .75s linear infinite;pointer-events:none}
 @keyframes hcspin{to{transform:rotate(360deg)}}
@@ -219,12 +220,40 @@ dialog[open],.tenantMenu[open]>div,.chatDock[open]>div,#standingsPreview>section
 }
 @media(max-width:350px){#hc .intro .hcbtn{width:90%}}
 </style>
+<style>
+@keyframes arenaDrift{0%,100%{transform:translate3d(0,0,0) scale(1.025)}50%{transform:translate3d(0,-9px,0) scale(1.04)}}
+#hc .preview{overflow:hidden}#hc .preview img{animation:arenaDrift 9s ease-in-out infinite;will-change:transform}
+#modal{border-radius:5px;padding:clamp(16px,3vw,30px);max-height:88dvh;box-shadow:0 24px 80px #07132d44}
+#modal[open]{animation:arenaDialogIn .23s ease-out both}
+@keyframes arenaDialogIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.loginChoice{display:grid;gap:8px}.loginChoice button{display:block;text-align:left;border-radius:5px;padding:14px 16px;min-height:48px}.loginChoice small{color:inherit;display:block;opacity:.85;font-weight:400}
+.arenaPublicSupport{position:fixed;right:20px;bottom:20px;z-index:55;width:54px;height:54px;border-radius:50%;background:#2459ea;color:white;display:grid;place-items:center;box-shadow:0 7px 24px #2345a84d;border:1px solid #fff4}
+.arenaPublicSupport[hidden],.chatEmoji[hidden]{display:none!important}.arenaPublicSupport svg{width:26px;height:26px}.arenaTheme{min-height:36px;min-width:36px;padding:8px;border-radius:5px}.chatTools{display:flex;gap:6px;flex-wrap:wrap}.chatTools button{font-size:16px;padding:8px 10px;min-width:40px;min-height:40px;border-radius:5px}.chatEmoji{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chatEmoji button{padding:6px;font-size:20px}.contactReference{border:1px solid #b8c6da;padding:12px;margin:10px 0;border-radius:5px}.contactReference legend{font-size:13px;font-weight:700}
+#hc .upcomingGames{padding:24px 0 34px;border-top:1px solid #dbe3ee}#hc .upcomingGames h2{font-size:22px;margin:0 0 5px}#hc .upcomingGames p{margin:0;color:#52677c}
+html[data-arena-theme=dark]{color-scheme:dark;background:#0b1019}html[data-arena-theme=dark] body,html[data-arena-theme=dark] #hc{background:#0b1019;color:#e7edf5}
+html[data-arena-theme=dark] :is(#workspace,#app,header,nav,dialog,section,fieldset,.office,.line,.resultPanel,.cards>div,#hc .tiers>div,#hc .steps>div,#hc footer,#hc .club){background-color:#111927;color:#e7edf5;border-color:#2b374c}
+html[data-arena-theme=dark] :is(button,input,textarea,select){background-color:#172235;color:#e7edf5;border-color:#35445e}html[data-arena-theme=dark] :is(small,th,label,nav button,strong small,#hc .upcomingGames p){color:#b7c6da}html[data-arena-theme=dark] :is(a,b,em,.link){color:#94cffd}html[data-arena-theme=dark] :is(.cta,.arenaPublicSupport,#hc .hcbtn){background:#2459ea;color:white}html[data-arena-theme=dark] :is(.selected,nav .selected){color:#9dc8ff;background:#213553}html[data-arena-theme=dark] #error{color:#ffb4b4}
+/* A sharper Arena visual system, retaining accessible contrast in both themes. */
+#workspace section,#app section,#modal,#app .line,#workspace .office{border-radius:6px}
+#app .metrics section{border-top-color:#3b82f6}
+#app .hero{border-radius:8px;box-shadow:inset 0 0 0 1px #83a9ff35}
+#app .cta,#modal .cta{border-radius:5px;background:#194bd0;color:#fff}
+#app .cta:hover,#modal .cta:hover{background:#1038ab}
+#modal .passwordField .passwordToggle{border-radius:4px;min-width:42px}
+html[data-arena-theme=dark] #app section,html[data-arena-theme=dark] #modal{box-shadow:0 12px 30px #0003,inset 0 1px 0 #93b7ff12}
+html[data-arena-theme=dark] #app th{background:#1c2b41;color:#c4d5ee}
+html[data-arena-theme=dark] #app :is(th,td,.line){border-color:#32445f}
+html[data-arena-theme=dark] #app tr:hover{background:#18253a}
+html[data-arena-theme=dark] #app .score{background:#213555;color:#d1e4ff}
+html[data-arena-theme=dark] #app .tabs{background:#0e1728;border:1px solid #304762}
+@media(prefers-reduced-motion:reduce){#hc .preview img,#modal[open]{animation:none;transform:none}}
+</style>
 <script>
 let leagues=[]
 let busy=0
 async function withSpinner(url,options){
  const indicator=$('spinner')
- if(!busy++)indicator.hidden=false
+ if(!busy++&&document.getElementById('workspace')&&!document.getElementById('workspace').hidden)indicator.hidden=false
  try{return await window.fetch(url,options)}finally{if(!--busy)indicator.hidden=true}
 }
 function signup(){
@@ -249,12 +278,12 @@ function askJoin(slug){ask('Request membership','<label>Introduce yourself<texta
  },'Send request')}
 function decideJoin(id,decision){
  const x=d.hub.applications.find(x=>x.id===id)
- ask(decision==='Accepted'?'Accept player':'Decline request',x.guest&&decision==='Accepted'?'<label>Team name<input required maxlength=70 name=teamName value="'+esc(x.team)+'"></label><p>This creates their membership in the Elite division.</p>':x.guest?'<p>The player can apply elsewhere.</p>':'<p>Existing members keep their current membership. Coordinate entry in your reply.</p><textarea name=text maxlength=500></textarea>',v=>sendAction('hub','admit',{...v,id,decision}),'Confirm decision')
+ ask(decision==='Accepted'?'Accept player':'Decline request',x.guest&&decision==='Accepted'?'<label>Team name<input required maxlength=70 name=teamName value="'+esc(x.team)+'"></label><label>Division<select name=division>'+leagueDivisions().map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>':x.guest?'<p>The player can apply elsewhere.</p>':'<p>Existing members keep their current membership. Coordinate entry in your reply.</p><textarea name=text maxlength=500></textarea>',v=>sendAction('hub','admit',{...v,id,decision}),'Confirm decision')
 }
 function mailbox(){
- popup('Platform inbox',d.inbox.map(x=>'<article class=line><small>'+stamp(x.at)+' · '+esc(x.status)+'</small><h3>'+esc(x.community||'Newsletter')+'</h3><p>'+esc([x.name,x.email,x.phone,x.platform].filter(Boolean).join(' · '))+'</p><p style="overflow-wrap:anywhere">'+esc(x.url||'')+'<br>'+esc(x.message||'')+'</p>'+(x.kind==='contact'?'<small>Confirm ownership independently before marking verified. This does not issue access.</small>':'')+action(x.kind==='contact'?'Mark verified':'Reviewed','reviewEntry',x.id,x.kind==='contact'?'Verified':'Reviewed')+action('Decline','reviewEntry',x.id,'Declined')+'</article>').join('')||'<p>No submissions yet.</p>')
+ popup('Platform inbox',d.inbox.map(x=>'<article class=line><small>'+stamp(x.at)+' · '+esc(x.status)+'</small><h3>'+esc(x.community||'Newsletter')+'</h3><p>'+esc([x.name,x.email,x.phone,x.platform].filter(Boolean).join(' · '))+'</p><p style="overflow-wrap:anywhere">'+esc(x.url||'')+'<br>'+esc(x.message||'')+(x.references?'<br><b>Members claimed:</b> '+esc(x.memberCount)+'<br><b>Handle:</b> '+esc(x.handle)+'<br><b>Evidence:</b> '+esc(x.evidenceUrl)+'<br>'+x.references.map((r,i)=>esc('Ref '+(i+1)+': '+r.name+' · '+r.email+' · '+r.phone)).join('<br>'):'')+'</p>'+(x.kind==='contact'?'<small>Confirm ownership independently before marking verified. This does not issue access.</small>':'')+action(x.kind==='contact'?'Mark verified':'Reviewed','reviewEntry',x.id,x.kind==='contact'?'Verified':'Reviewed')+action('Decline','reviewEntry',x.id,'Declined')+'</article>').join('')||'<p>No submissions yet.</p>')
 }
-function reviewEntry(id,status){sendAction('platform','review',{id,status})}
+function reviewEntry(id,status){if(status==='Verified')return ask('Verify administrator application','<p>Contact the three references, check the active member count and confirm the public community ownership. Record how verification was completed.</p><label>Verification findings<textarea required minlength=25 maxlength=800 name=reason></textarea></label><label><input type=checkbox required name=checked> All verification checks completed independently.</label>',v=>sendAction('platform','review',{id,status,reason:v.reason,checked:v.checked==='on'}),'Mark verified');sendAction('platform','review',{id,status})}
 function appoint(){
  if(d.deputy)return ask('Revoke platform access','<p>'+esc(d.deputy)+' will lose their platform login.</p>',()=>sendAction('platform','deputy',{remove:true}),'Revoke')
  ask('Appoint a Super Admin','<p>This grants access to every tenant, reports, inbox and account management. Use a separate, unique account.</p>'+field('name','Full name')+emailField(),v=>sendAction('platform','deputy',v),'Grant platform access')
@@ -311,7 +340,7 @@ function requestList(items=[]){
 
 function chooseLogin(){
 
- popup('Welcome to Arena','<h3>Members & administrators</h3><p>One sign-in opens the dashboard linked to your email, including platform management.</p>'+button('Sign in','joinLeague()','cta')+'<h3>New player?</h3><p>Create a profile and request a place in a community.</p>'+button('Create account','signup()')+'<h3>Run a league</h3>'+button('Apply as an admin','contactAdmin()'))
+ popup('Welcome to Arena','<div class=loginChoice><p>Choose how you want to enter Arena.</p><button type=button class=cta onclick="joinLeague()">Sign in <small>Players, league administrators and platform owners</small></button><button type=button onclick="signup()">Create player account <small>Join an existing community</small></button><button type=button onclick="contactAdmin()">Apply as an admin <small>Manage a verified gaming community</small></button></div>')
 }
 function selectPlan(plan){
 
@@ -517,7 +546,7 @@ function settingsMenu(){
  const h=d.hub,staff=d.admin,member=(d.me.id!=='root'&&!params.has('manage'))
  const chat=h.features.chat?button('Community chat','room()'):''
  const count=h.applications.filter(x=>staff?!x.reply:x.reply).length
- return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+button('Records access · '+d.accounts.filter(a=>a.recordsRequested).length,'recordAccess()')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
+ return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+button('Records access · '+d.accounts.filter(a=>a.recordsRequested).length,'recordAccess()')+button('Co-op player records','coopHistory()')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Configure divisions','changeDivisions()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()')+button('Co-op player records','coopHistory()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
 }
 function dock(){
  const n=d.hub.members.reduce((s,m)=>s+unseen(m),0)
@@ -555,7 +584,7 @@ function pickFeatured(){
 }
 function picFields(){
  const member=who(d.me.id)
- return '<p>'+portrait(member)+' Your picture is visible to fellow members.</p><label>Avatar<select name=avatar>'+icons.map(x=>'<option '+(member?.avatar===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(d.hub.arcade?'<label>Upload a photo<input type=file accept="image/png,image/jpeg,image/webp" id=myPhoto></label>':'<small>Photo uploads require a player subscription.</small>')+(member?.photo?'<label><input style="width:auto" type=checkbox name=removePhoto> Use avatar instead of photo</label>':'')
+ return '<p>'+portrait(member)+' Your picture is visible to fellow members.</p><label>Avatar<select name=avatar>'+icons.map(x=>'<option '+(member?.avatar===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(d.hub.canUploadProfilePhoto?'<label>Upload a photo<input type=file accept="image/png,image/jpeg,image/webp" id=myPhoto></label>':'<small>Photo uploads require a player subscription.</small>')+(member?.photo?'<label><input style="width:auto" type=checkbox name=removePhoto> Use avatar instead of photo</label>':'')
 }
 async function saveProfile(v){
  const file=$('myPhoto')?.files[0]
@@ -572,7 +601,7 @@ async function saveProfile(v){
  sendAction('hub','profile',{...v,visible:!!v.visible})
 }
 function gameLobby(){
- if(!d.hub.arcade)return popup('Quick games','<p>Quick games are included with paid communities and individual player subscriptions. Your name, league and best score will appear on the global leaderboard.</p>'+button('View player plans','personalReports()','cta'))
+ if(!d.hub.arcade)return popup('Quick games','<p>Quick games are available to registered players. Your display name, league and best score appear on the global leaderboard.</p>'+button('View player plans','personalReports()','cta'))
  popup('Quick games','<p>Eight rounds in two minutes. Earn 100 points per correct answer plus a speed bonus. Your best scores are shared across leagues.</p>'+d.hub.arcade.map((g,i)=>'<section class=gameCard>'+row('<b>'+esc(g.title)+'</b>',button('Play','playQuick('+i+')','cta'))+'<details><summary>Worldwide leaderboard</summary>'+ (g.rows.map((x,j)=>row('<span>'+(j+1)+'. '+esc(x.name)+' · '+esc(x.league)+'</span>','<b>'+x.score+'</b>')).join('')||'<p>Set the first score.</p>')+'</details></section>').join(''))
 }
 async function playQuick(game){
@@ -1100,7 +1129,7 @@ function alertChanges(v){
  }}catch{}
 }
 function mediaTools(){
- return '<div class=actions>'+['camera','microphone','location','settings'].map((k,i)=>'<button type=button onclick="'+(i===3?'deviceOptions()':"captureMedia('"+k+"')")+'">'+['Photo','Voice note','Location','Permissions'][i]+'</button>').join('')+'</div><div id=mediaDraft></div>'
+ return '<div class=chatTools>'+['camera','microphone','location','settings'].map((k,i)=>'<button type=button aria-label="'+['Photo','Voice note','Location','Permissions'][i]+'" title="'+['Photo','Voice note','Location','Permissions'][i]+'" onclick="'+(i===3?'deviceOptions()':"captureMedia('"+k+"')")+'">'+['📷','🎙','⌖','⚙'][i]+'</button>').join('')+'<button type=button aria-label="Emoji and reactions" title="Emoji and reactions" onclick="this.parentElement.nextElementSibling.hidden=!this.parentElement.nextElementSibling.hidden">☺</button></div><div class=chatEmoji hidden>'+['😀','😂','🔥','⚽','🏆','👏','💯','😎','🙏','🎉','💪','🤝'].map(x=>'<button type=button aria-label="Insert '+x+'" onclick="insertArenaEmoji(this)">'+x+'</button>').join('')+'</div><div id=mediaDraft></div>'
 }
 function halt(){clearTimeout(stopTimer);if(recorder?.state==='recording')recorder.stop();recorder=null;hardware?.getTracks().forEach(t=>t.stop());hardware=null}
 function mediaDraftBox(){return $('modal').open?$('mediaDraft'):$('communityDraft')}
@@ -1201,14 +1230,14 @@ function saveDay(key){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HighCloudInc Arena//Fixtures//EN']
  const clean=s=>String(s).replace(/\\/g,'\\\\').replace(/[\r\n]+/g,' ').replace(/[,;]/g,'\\$&')
  for(const m of d.matches.filter(m=>m.date===key)){
- lines.push('BEGIN:VEVENT','UID:'+clean(tenantSlug+'-'+m.id)+'@arena','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;VALUE=DATE:'+key.replaceAll('-',''),'SUMMARY:'+clean(team(m.home).name+' vs '+team(m.away).name),'END:VEVENT')
+ lines.push('BEGIN:VEVENT','UID:'+clean(tenantSlug+'-'+m.id)+'@arena','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;VALUE=DATE:'+key.replaceAll('-',''),'SUMMARY:'+clean(team(m.home).name+' vs '+team(m.away).name),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Upcoming Arena fixture','END:VALARM','END:VEVENT')
  }
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob([[...lines,'END:VCALENDAR',''].join('\r\n')],{type:'text/calendar;charset=utf-8'}))
  link.download='Arena-'+key+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function show(p,remember=true){if(remember&&tab!==p){if(pageStack.length>=40)pageStack.shift();pageStack.push({tab,div,y:window.scrollY})}tab=p;try{localStorage.setItem(marker('page'),p)}catch{}render();const page=$('app');page?.classList?.remove?.('pageIn');void page?.offsetWidth;page?.classList?.add?.('pageIn');window.scrollTo(0,0)}
-async function load(force=true){let r=await (force?withSpinner:window.fetch)(endpoint('/data')),v=await r.json();if(r.status===401){locked(v.name);return}if(!r.ok){$('app').textContent=String(v);return}if(!force&&d?.me&&v.me?.id!==d.me.id){location.reload();return}if(!force&&v.version<d?.version)return;if(d?.me&&!!d.limited!==!!v.limited){$('modal').close();pauseActivity();stopRoom();clearInterval(heartbeat);heartbeat=0;tab='Friendlies';d=v;render();return}
+async function load(force=true){let r=await (force?withSpinner:window.fetch)(endpoint('/data')),v=await r.json();if(r.status===401){clearArenaResume();locked(v.name);return}if(!r.ok){$('app').textContent=String(v);return}if(v.me)rememberArenaResume();if(!force&&d?.me&&v.me?.id!==d.me.id){location.reload();return}if(!force&&v.version<d?.version)return;if(d?.me&&!!d.limited!==!!v.limited){$('modal').close();pauseActivity();stopRoom();clearInterval(heartbeat);heartbeat=0;tab='Friendlies';d=v;render();return}
 if(!force&&!v.limited)alertChanges(v);if(!force&&$('roomFeed')&&!$('modal').open&&v.hub?.features.chat&&d.hub.muted===v.hub.muted){const changed=d.version!==v.version;d=v;updateBadges();if(changed)refreshRoom();return}
 if(!force&&$('modal').open&&d?.version!==v.version&&($('privateForm')||$('peopleList'))){
  const id=$('privateForm')?.dataset.peer
@@ -1239,10 +1268,50 @@ stats.sort((a,b)=>b.pts-a.pts||b.f-b.g-a.f+a.g||b.f-a.f)}
 const badge=t=>'<span class=badge style="background:hsl('+((d.teams.findIndex(x=>x.id===t.id)*67+225)%360)+' 65% 45%)">'+esc(t.name.slice(0,2).toUpperCase())+'</span>'+esc(t.name)
 const row=(a,b)=>'<div class=row>'+a+b+'</div>'
 const empty='<p>No entries yet.</p>'
+function leagueDivisions(){return d.hub.divisions?.length?d.hub.divisions:['Elite','Base']}
+function changeDivisions(){if(d.catalog.closed)return;ask('League divisions','<p>Choose one to four divisions. Existing Elite/Base teams are mapped to Division A/B. Move teams out of any division before removing it. Archived competitions are unchanged.</p><label>Number of divisions<select name=count>'+[1,2,3,4].map(n=>'<option '+(n===leagueDivisions().length?'selected':'')+'>'+n+'</option>').join('')+'</select></label>',v=>sendAction('hub','divisions',v),'Save divisions')}
+function chooseDivision(i){div=leagueDivisions()[i];render()}
 function table(short=false){
+if(!leagueDivisions().includes(div))div=leagueDivisions()[0]
 let list=stats.filter(t=>(!d.hub.entries||d.hub.entries.includes(t.id))&&(d.hub.format||t.division===div))
-return '<section>'+row('<h2>Standings</h2>',short?go('Standings','Full table ↗'):'')+'<div class=tabs>'+(d.hub.format?[]:['Elite','Base']).map(v=>button(v+' League',"div='"+v+"';render()",div===v?'selected':'')).join('')+'</div><table><tr>'+('# Team P W D L '+(short?'':'GF GA ')+'GD Pts').split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+list.map((t,i)=>'<tr>'+[i+1,badge(t),t.p,t.w,t.d,t.l,...short?[]:[t.f,t.g],t.f-t.g,t.pts].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>'+(!list.length?empty:'')+list.filter(t=>t.penalty).map(t=>'<p>'+esc(t.name)+' −'+t.penalty+' · '+esc(t.reason)+'</p>').join('')+'</section>'}
-function games(arr){return arr.map(m=>'<div class=line><small style="text-align:center;margin-bottom:9px">'+esc(m.date)+' · '+esc(m.stage)+'</small><div class=match><span>'+esc(team(m.home).name)+'</span><span class=score>'+(m.a===''?'vs':m.a+' – '+m.b)+'</span><span>'+esc(team(m.away).name)+'</span></div>'+(d.me?.role==='User'&&!d.catalog.closed&&m.a===''&&[m.home,m.away].includes(d.me.team)&&!reportFor(m.id)?action('↑ Upload result','scoreForm',m.id,'submit','cta'):'')+(d.hub.canManageStats&&!d.catalog.closed&&m.a!==''?action('Match details','matchDetails',m.id,''):'')+edit('matches',m.id,'Edit match')+'</div>').join('')||empty}
+return '<section>'+row('<h2>Standings</h2>',short?go('Standings','Full table ↗'):'')+'<div class=tabs>'+(d.hub.format?[]:leagueDivisions()).map((v,i)=>button(esc(v),'chooseDivision('+i+')',div===v?'selected':'')).join('')+'</div><table><tr>'+('# Team P W D L '+(short?'':'GF GA ')+'GD Pts').split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+list.map((t,i)=>'<tr>'+[i+1,badge(t),t.p,t.w,t.d,t.l,...short?[]:[t.f,t.g],t.f-t.g,t.pts].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>'+(!list.length?empty:'')+list.filter(t=>t.penalty).map(t=>'<p>'+esc(t.name)+' −'+t.penalty+' · '+esc(t.reason)+'</p>').join('')+'</section>'}
+const coopLabels={totalPoints:'Total points',attackingPositioning:'Attacking positioning',shooting:'Shooting',duelling:'Duelling',defensivePositioning:'Defensive positioning',passing:'Passing',dribbling:'Dribbling',goals:'Goals'}
+function coopTable(players){
+ return '<div style="overflow:auto"><table><tr><th>Metric</th>'+players.map((p,i)=>'<th>'+esc(p.handle||('Player '+(i+1)))+(p.gameName?'<small>'+esc(p.gameName)+'</small>':'')+'</th>').join('')+'</tr>'+Object.entries(coopLabels).map(([k,v])=>'<tr><th>'+v+'</th>'+players.map(p=>'<td>'+esc(String(p[k]??'—'))+'</td>').join('')+'</tr>').join('')+'</table></div>'
+}
+async function coopDialog(id){
+ try{
+ const response=await withSpinner(endpoint('/coop-view/'+encodeURIComponent(id)))
+ const value=await response.json()
+ if(!response.ok)throw Error(typeof value==='string'?value:'Evaluation unavailable.')
+ const m=d.matches.find(x=>x.id===id)
+ if(!m)return
+ const stats=value.matchStats?'<h3>Match statistics</h3><div style="overflow:auto"><table><tr><th>Metric</th><th>'+esc(team(m.home).name)+'</th><th>'+esc(team(m.away).name)+'</th></tr>'+Object.entries(value.matchStats).map(([k,p])=>'<tr><th>'+esc(k)+'</th><td>'+esc(String(p[0]??'—'))+'</td><td>'+esc(String(p[1]??'—'))+'</td></tr>').join('')+'</table></div>':''
+ popup('Co-op evaluations',stats+'<p>Upload the Team Evaluation screen separately from the full-time result. Missing values appear as —, not zero. Only reviewed and linked players enter historical records.</p>'+value.pages.map(p=>'<article class=line><h3>'+esc(team(m[p.side]).name)+' · '+esc(p.status)+'</h3><a target=_blank rel=noopener href="'+endpoint('/coop-proof/'+id+'/'+p.id)+'">View original screenshot ↗</a>'+coopTable(p.players)+p.players.filter(x=>x.check).map(x=>'<p>'+esc(x.check)+'</p>').join('')+(value.canReview?'<button type=button data-coop-review="'+p.id+'">Review player statistics</button>':'')+'</article>').join('')+(value.pages.length?'':'<p>No evaluation screenshots yet.</p>')+(value.canUpload?'<form id=coopUpload><label>Team shown<select name=side><option value=home>'+esc(team(m.home).name)+'</option><option value=away>'+esc(team(m.away).name)+'</option></select></label><label>Team Evaluation screenshot<input required type=file name=image accept="image/png,image/jpeg,image/webp"></label><p>One scan credit is used only when recognition succeeds and the screenshot is saved.</p><button class=cta>Scan and save</button></form>':''))
+ for(const b of $('modal').querySelectorAll('[data-coop-review]'))b.onclick=()=>coopReview(id,value.pages.find(p=>p.id===b.dataset.coopReview))
+ if($('coopUpload'))$('coopUpload').onsubmit=async e=>{
+ e.preventDefault();const f=e.target,file=f.elements.image.files[0]
+ if(!file||file.size>2*1024*1024){$('error').textContent='Choose an image under 2 MB.';return}
+ try{f.querySelector('button').disabled=true;const image=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=bad;r.readAsDataURL(file)})
+ await apiCall('/coop-scan',{version:d.version,item:{id,side:f.elements.side.value,image}});await load();await coopDialog(id)
+ }catch(e){$('error').textContent=e.message;f.querySelector('button').disabled=false}
+ }
+ }catch(e){popup('Co-op evaluations','<p>'+esc(e.message)+'</p>')}
+}
+function coopReview(id,page){
+ const m=d.matches.find(x=>x.id===id),accounts=d.accounts.filter(a=>a.role==='User'&&a.team===m[page.side])
+ const form=page.players.map((p,i)=>'<fieldset class=line><legend>Player '+(i+1)+'</legend><label>Game handle<input name="handle'+i+'" required maxlength=100 value="'+esc(p.handle||'')+'"></label><label>Game display name<input maxlength=100 name="gameName'+i+'" value="'+esc(p.gameName||'')+'"></label><label>Linked Arena account<select name="accountId'+i+'"><option value="">Unlinked player</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===p.accountId?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+Object.entries(coopLabels).map(([k,v])=>'<label>'+v+'<input type=number min=0 max=99999 name="'+k+i+'" value="'+esc(String(p[k]??''))+'"></label>').join('')+'</fieldset>').join('')
+ ask('Verify Co-op evaluation','<p><a target=_blank rel=noopener href="'+endpoint('/coop-proof/'+id+'/'+page.id)+'">Check original evidence ↗</a>. Review every value. Leave unreadable or cropped fields blank.</p>'+form,async v=>{
+ const players=page.players.map((p,i)=>Object.fromEntries(['handle','gameName','accountId',...Object.keys(coopLabels)].map(k=>[k,v[k+i]])))
+ try{await apiCall('/coop-review',{version:d.version,item:{id,page:page.id,players}});await load();await coopDialog(id)}catch(e){$('error').textContent=e.message}
+ },'Verify evaluation')
+}
+async function coopHistory(){
+ try{const res=await withSpinner(endpoint('/coop-history')),data=await res.json();if(!res.ok)throw Error(typeof data==='string'?data:'Records unavailable.')
+ popup('Co-op player records','<p>Verified, linked players only. Points are summed across the selected competition.</p>'+(data.length?coopTable(data):'<p>No verified player records yet.</p>'))
+ }catch(e){popup('Co-op player records','<p>'+esc(e.message)+'</p>')}
+}
+function games(arr){return arr.map(m=>'<div class=line><small style="text-align:center;margin-bottom:9px">'+esc(m.date)+' · '+esc(m.stage)+'</small><div class=match><span>'+esc(team(m.home).name)+'</span><span class=score>'+(m.a===''?'vs':m.a+' – '+m.b)+'</span><span>'+esc(team(m.away).name)+'</span></div>'+(d.me?.role==='User'&&!d.catalog.closed&&m.a===''&&[m.home,m.away].includes(d.me.team)&&!reportFor(m.id)?action('↑ Upload result','scoreForm',m.id,'submit','cta'):'')+(d.hub.canManageStats&&!d.catalog.closed&&m.a!==''?action('Match details','matchDetails',m.id,''):'')+(d.me&&m.a!==''?action('Co-op evaluations','coopDialog',m.id,''):'')+edit('matches',m.id,'Edit match')+'</div>').join('')||empty}
 function posts(arr){return arr.map(n=>'<article class=line><small>'+esc(n.date)+' · League admin</small><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p>'+edit('news',n.id)+'</article>').join('')||empty}
 const art=''
 async function personalFile(){
@@ -1294,11 +1363,11 @@ case 'Competitions':html=competitions();break
 case 'Plans & billing':html=d.admin?billingPage():playerBilling();break
 case 'HighCloudInc Arena':html=platformPage();break
 case 'Advanced reports':html=analyticsPage()+historyStats();break
-case 'Dashboard':html=dashboard();break
+case 'Dashboard':html=dashboard()+globalBoard();break
 case 'Overview':html='<div class=hero>'+art+'<b class=tag>'+esc(s.season)+' &nbsp; / &nbsp; '+(n?'Latest news':'League hub')+'</b><h1>'+esc(d.hub.theme?.headline||n?.title||s.name)+'</h1><p>'+esc(d.hub.theme?.welcome||n?.body||'Follow your league here.')+'</p>'+go(n?'News':'Rules',n?'Read update →':'View rules','cta')+go('Friendlies','Friendly matches')+button('Support','supportBot()')+'</div>'+(d.hub.theme?.layout==='compact'?'':'<section>'+row('<h2>Community activity</h2>',go('Calendar'))+bars([['Matches played',played.length],['Upcoming',upcoming.length],['Confirmed friendlies',d.hub.friendlies.filter(f=>f.status==='Confirmed').length]])+'</section>')+'<div class=grid><div>'+table(true)+'<section>'+row('<h2>League news</h2>',go('News','All news ↗'))+posts(news.slice(0,2))+'</section></div><div><section>'+row('<h2>Latest results</h2>',go('Results','View all ↗'))+games(results.slice(0,3))+'</section><section>'+row('<h2>Up next</h2>',go('Fixtures','Schedule ↗'))+games(upcoming.slice(0,3))+'</section></div></div>';break
-case 'Standings':html+=table();break
+case 'Standings':html+=go('Dashboard','My dashboard','cta')+table()+globalBoard();break
 case 'News':html+='<section>'+posts(news)+'</section>';break
-case 'Teams':html+='<div class=cards>'+(stats.map(t=>'<section><h3>'+badge(t)+'</h3><b>'+esc(t.player)+'</b> · '+t.division+'<p>'+t.w+' wins · '+t.d+' draws · '+t.l+' losses</p>'+button('Match history',"historyFor('"+t.id+"')")+edit('teams',t.id)+'</section>').join('')||empty)+'</div>';break
+case 'Teams':html+='<div class=cards>'+(stats.map(t=>'<section><h3>'+badge(t)+'</h3><b>'+esc(t.player)+'</b> · '+esc(t.division)+'<p>'+t.w+' wins · '+t.d+' draws · '+t.l+' losses</p>'+button('Match history',"historyFor('"+t.id+"')")+edit('teams',t.id)+'</section>').join('')||empty)+'</div>';break
 case 'Rules':html+='<section><p>'+esc(s.rules)+'</p></section>';break
 case 'Calendar':html+=calendarView();break
 case 'Fixtures':case 'Results':html+='<section>'+games(tab==='Fixtures'?upcoming:results)+'</section>';break
@@ -1323,15 +1392,29 @@ if(params.get('from')==='list'){
  try{const saved=sessionStorage.getItem('hc.events.'+tenantSlug);if(saved)filters=JSON.parse(saved)}catch{}
 }
 function flashBusy(){
- if(typeof requestAnimationFrame!=='function')return
+ if(typeof requestAnimationFrame!=='function'||!document.getElementById('hc')?.hidden)return
  const indicator=$('spinner')
  indicator.hidden=false;busy++
  setTimeout(()=>{if(!--busy)indicator.hidden=true},230)
 }
+const passwordEye='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+const passwordEyeOff='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9 5.5A10 10 0 0 1 12 5c6.3 0 10 7 10 7a17.2 17.2 0 0 1-3 3.9M6.4 6.4C3.7 8.4 2 12 2 12s3.7 7 10 7a11.5 11.5 0 0 0 4.1-.8"/></svg>'
+function enhancePasswords(scope){
+ for(const input of scope.querySelectorAll('input[type=password]')){
+ if(input.closest('.passwordField'))continue
+ const wrap=document.createElement('span');wrap.className='passwordField'
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='passwordToggle'
+ const update=visible=>{input.type=visible?'text':'password';toggle.innerHTML=visible?passwordEyeOff:passwordEye;toggle.setAttribute('aria-label',visible?'Hide password':'Show password');toggle.setAttribute('aria-pressed',String(visible));toggle.title=visible?'Hide password':'Show password'}
+ input.before(wrap);wrap.append(input,toggle);update(false)
+ toggle.addEventListener('click',()=>update(input.type==='password'))
+ input.form?.addEventListener('submit',()=>update(false))
+ }
+}
 function acceptFields(scope){
  if(!scope?.querySelectorAll)return
+ enhancePasswords(scope)
  for(const f of scope.querySelectorAll('form')){
- if(f.id==='findLeague'||f.querySelector('.agreement'))continue
+ if((['findLeague','say','privateForm'].includes(f.id)||f.id==='compose'&&f.dataset.mode==='chat')||f.querySelector('.agreement'))continue
  const label=document.createElement('label')
  label.className='agreement'
  label.innerHTML='<input type="checkbox" required> <span>I accept and confirm this submission.</span>'
@@ -1346,7 +1429,7 @@ function pageBack(){
  tab=last.tab;div=last.div;render();window.scrollTo(0,last.y)
  }else if(params.has('from')&&tab!=='Competitions'){params.delete('from');show('Competitions',false)}
  else if(params.has('manage'))location.assign('/?console=1')
- else if(tab!=='Dashboard'&&tab!=='Overview')show('Dashboard',false)
+ else if(d?.me)show('Overview',false)
  else location.assign('/')
 }
 function closePopup(){
@@ -1386,7 +1469,7 @@ function installControls(){
  })
  observer.observe(document.body,{childList:true,subtree:true})
  document.addEventListener('submit',e=>{
- if(e.target.id==='findLeague')return
+ if((['findLeague','say','privateForm'].includes(e.target.id)||e.target.id==='compose'&&e.target.dataset.mode==='chat'))return
  const box=e.target.querySelector('.agreement input')
  if(!box?.checked){e.preventDefault();e.stopImmediatePropagation();acceptFields(e.target);e.target.reportValidity();return}
  flashBusy()
@@ -1468,7 +1551,7 @@ return '<div class=line><small>'+esc(m.date)+' · '+esc(m.stage)+'</small><h3>'+
 (r.status==='Disputed'&&d.admin?action('Resolve dispute','scoreForm',m.id,'resolve','cta'):''))+'</div>'}
 function accountForm(){
 let options=d.teams.filter(t=>!d.accounts.some(a=>a.team===t.id)).map(t=>'<option value="'+t.id+'">'+esc(t.name)+' · '+esc(t.player)+'</option>').join('')
-popup('Add user','<b class=tag>'+esc(d.settings[0].name)+'</b><p>Access is limited to this community.</p><form id=access><label>Member name<input required maxlength=60 name=name></label>'+emailField()+'<label>Role<select name=role><option>User</option>'+(isRoot()?'<option>Admin</option>':'')+'</select></label><div id=linkTeam><label>Team<select name=team><option value=new>Create a new team</option>'+options+'</select></label><div id=teamDetails><label>Team name<input required maxlength=80 name=teamName></label><label>eFootball name<input maxlength=80 name=player placeholder="Defaults to member name"></label><label>Division<select name=division><option>Elite</option><option>Base</option></select></label></div></div><button class=cta>Create account</button></form>')
+popup('Add user','<b class=tag>'+esc(d.settings[0].name)+'</b><p>Access is limited to this community.</p><form id=access><label>Member name<input required maxlength=60 name=name></label>'+emailField()+'<label>Role<select name=role><option>User</option>'+(isRoot()?'<option>Admin</option>':'')+'</select></label><div id=linkTeam><label>Team<select name=team><option value=new>Create a new team</option>'+options+'</select></label><div id=teamDetails><label>Team name<input required maxlength=80 name=teamName></label><label>eFootball name<input maxlength=80 name=player placeholder="Defaults to member name"></label><label>Division<select name=division>'+leagueDivisions().map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label></div></div><button class=cta>Create account</button></form>')
 let f=$('access'),inputs=f.elements
 f.onchange=()=>{
  const user=inputs.role.value==='User',fresh=user&&inputs.team.value==='new'
@@ -1499,7 +1582,7 @@ let row=rows[pick]
 if(row){form.elements.a.value=flip?row.b:row.a;form.elements.b.value=flip?row.a:row.b}
 status.innerHTML=rows.length?'<b>'+rows[0].kind+' · '+(rows.length>1?'Choose the correct score':'Score detected')+'</b><div>'+rows.map((r,i)=>'<button type=button data-row="'+i+'" class="'+(pick===i?'selected':'')+'">'+(i+1)+'. &nbsp; '+r.a+' – '+r.b+'</button>').join('')+'</div><button type=button id=swap>⇄ Swap sides</button><small>Home team is on the '+(flip?'right':'left')+'. Check team names and score before sending.</small>':'<b>Score unreadable</b><small>Enter scores manually for opponent review or choose another image.</small>'
 status.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{pick=Number(b.dataset.row);fill()})
-if(row?.stats&&d.hub.statsLog)status.insertAdjacentHTML('beforeend','<details><summary>Review scanned statistics</summary>'+Object.entries(row.stats).map(([key,values])=>'<p>'+esc(key)+' · '+(flip?[...values].reverse():values).join(' – ')+'</p>').join('')+'</details>')
+if(row?.stats)status.insertAdjacentHTML('beforeend','<details><summary>Review scanned statistics</summary>'+Object.entries(row.stats).map(([key,values])=>'<p>'+esc(key)+' · '+(flip?[...values].reverse():values).join(' – ')+'</p>').join('')+'</details>')
 if($('swap'))$('swap').onclick=()=>{flip=!flip;fill()}
 submit.disabled=rows.length>1&&pick===undefined
 }
@@ -1552,6 +1635,7 @@ if(response.change){
 popup('Choose your password','<p>Replace the temporary password before continuing.</p><form id=changePass><label>New password · at least 12 characters<input type=password autocomplete=new-password minlength=12 maxlength=128 name=first required></label><label>Confirm password<input type=password autocomplete=new-password name=second required></label><button class=cta>Save & sign in</button></form>')
 $('changePass').onsubmit=e=>{e.preventDefault();const f=e.target.elements;if(f.first.value!==f.second.value){$('error').textContent='Passwords do not match.';return}if(confirm('Save this password and continue?'))post(url,{...obj,newPassword:f.first.value})}
 return}
+if(url==='/logout'){clearArenaResume();location.replace('/');return}
 if(response.waiting){location.assign('/?waiting=1');return}
 if(response.console){location.assign('/?console=1');return}
 if(response.slug){if(targetLeague&&url==='/join'){const goal=targetLeague;targetLeague='';try{localStorage.setItem('hc-source',response.slug)}catch{}closePopup();await application(goal);return}location.assign('/?tenant='+encodeURIComponent(response.slug)+'&dashboard=1'+(params.has('plan')?'&plan='+encodeURIComponent(params.get('plan'))+'&cycle='+(annualChoice?'year':'month'):''));return}
@@ -1572,7 +1656,7 @@ if(response.temporary)popup('Account details','<label>Username<input readonly va
 }catch(e){if($('modal').open)$('error').textContent=e.message;else if($('gateError'))$('gateError').textContent=e.message;else alert(e.message)}}
 function openEditor(type,id=''){
 let obj=d[type]?.find(x=>x.id===id)||{},fields={login:'password',teams:'player name division penalty reason',matches:'home away date stage a b',news:'title date body',settings:'name season rules'}[type]
-let opts={division:['Elite','Base'],stage:['League','Qualifier','Round of 16','Group stage','Play-off','Quarter-final','Semi-final','Final'],home:d.teams.map(t=>t.id),away:d.teams.map(t=>t.id)}
+let opts={division:leagueDivisions(),stage:['League','Qualifier','Round of 16','Group stage','Play-off','Quarter-final','Semi-final','Final'],home:d.teams.map(t=>t.id),away:d.teams.map(t=>t.id)}
 let labels={player:'Player display name',name:type==='teams'?'Team name':'League name',penalty:'Points deducted',reason:'Reason for deduction',password:'Password',a:'Home goals',b:'Away goals',stage:'Competition / round'}
 let body=fields.split(' ').map(k=>{
 let v=obj[k]??({date:new Date().toISOString().slice(0,10),penalty:0,stage:tab==='Tournament'?'Play-off':'League'}[k]??'')
@@ -1661,7 +1745,7 @@ async function reachOut(route,f,status){
  }catch(e){status.textContent=e.message}finally{btn.disabled=false}
 }
 function contactAdmin(plan){
- popup('Become an admin','<p>Tell us about your community for review.</p><form id=contactBox>'+field('name','Full name')+identityFields+field('phone','International phone number','type=tel placeholder="+234…"')+field('community','Community name')+field('platform','Gaming platform and games')+'<label>Public community URL<input required type=url name=url placeholder="https://" maxlength=350></label><label>How can we verify your admin role? Include member count and your public handle.<textarea required minlength=25 name=message rows=4 maxlength=1500></textarea></label><label><input type=checkbox required name=authorized> I am authorised to manage this community.</label><button class=cta>Submit application</button></form>')
+ popup('Become an admin','<p>Tell us about your community for review.</p><form id=contactBox>'+field('name','Full name')+identityFields+field('phone','International phone number','type=tel placeholder="+234…"')+field('community','Community name')+field('platform','Gaming platform and games')+'<label>Public community URL<input required type=url name=url placeholder="https://" maxlength=350></label><label>Active community members<input required type=number name=memberCount min=10 max=1000000 step=1></label><label>Public administrator handle<input required name=handle maxlength=100></label><label>Verification evidence URL<input required type=url name=evidenceUrl placeholder="https://" maxlength=350></label><p>Provide three distinct administrator references who have consented to being contacted. Do not upload members’ private information.</p>'+[1,2,3].map(i=>'<fieldset class=contactReference><legend>Administrator reference '+i+'</legend><label>Name<input required name=refName'+i+' maxlength=90></label><label>Email<input required type=email name=refEmail'+i+' maxlength=254></label><label>Phone (international)<input required type=tel name=refPhone'+i+' placeholder="+234…"></label></fieldset>').join('')+'<label>How can we independently verify your admin role?<textarea required minlength=25 name=message rows=4 maxlength=1500></textarea></label><label><input type=checkbox required name=authorized> I am authorised to manage this community, have at least 10 active members, and have permission to provide these contacts.</label><button class=cta>Submit for verification</button></form>')
  if(plan)$('contactBox').elements.message.value='Please set up a new community on '+plan+'. My league name is '
  $('contactBox').elements.name.focus()
  $('contactBox').onsubmit=e=>{e.preventDefault();reachOut('contact',e.target,$('error'))}
@@ -1686,5 +1770,15 @@ function startApp(){
 $('workspace').hidden=false
 load().then(()=>{const plan=params.get('plan');if(d?.admin&&['Starter','Pro','Premium'].includes(plan)){show('Plans & billing');history.replaceState(null,'',base);buyTier(plan)}if(!d?.limited&&params.has('requests')&&d?.admin)joinInbox();if(!d?.limited&&params.has('reports')&&d?.admin)show('Advanced reports');if(params.has('payment')&&d?.admin){show('Plans & billing');const id=params.get('payment');history.replaceState(null,'',base);if(d.office.orders.some(x=>x.id===id&&x.status==='Pending'))paymentStatus(id,'verify')}});setInterval(()=>load(false),15000)}
 withSpinner('/api/league?route=/methods').then(r=>r.json()).then(v=>{emailEnabled=!!v.email}).catch(()=>{})
-initConsent();if(params.has('waiting'))waiting();else if(consoleMode||params.has("tenant"))startApp();else {landing();if(location.hash==='#admin'){history.replaceState(null,'','/');joinLeague(true)}}
+function globalBoard(){const rows=d.hub?.networkBoard||[];return '<section><h2>Community leaderboard</h2><p>Published league and qualifier matches across active communities. Updated from the server.</p><table><thead><tr><th>Community</th><th>Matches</th><th>Goals</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.played)+'</td><td>'+esc(x.goals)+'</td></tr>').join('')+'</tbody></table></section>'}
+function toggleArenaTheme(){const next=document.documentElement.dataset.arenaTheme==='dark'?'light':'dark';document.documentElement.dataset.arenaTheme=next;try{localStorage.setItem('hc.theme.mode',next)}catch{}}
+try{document.documentElement.dataset.arenaTheme=localStorage.getItem('hc.theme.mode')==='dark'?'dark':'light'}catch{}
+function insertArenaEmoji(btn){const input=btn.closest('form')?.elements.text;if(!input)return;const start=input.selectionStart??input.value.length;const end=input.selectionEnd??start;if(input.value.length-(end-start)+btn.textContent.length>input.maxLength)return;input.setRangeText(btn.textContent,start,end,'end');input.focus()}
+function publicHelp(){popup('Arena help','<p>Choose a question to get started. This public help guide does not access accounts, matches, billing records or private messages.</p><div class=loginChoice><button type=button onclick="publicAnswer(0)">How do I join a league?</button><button type=button onclick="publicAnswer(1)">How do I become an admin?</button><button type=button onclick="publicAnswer(2)">How are results verified?</button><button type=button onclick="publicAnswer(3)">What if I cannot sign in?</button></div><p id=publicAnswer role=status></p><p><a href="mailto:technologies.highcloud@gmail.com">Contact support by email</a></p>')}
+function publicAnswer(i){$('publicAnswer').textContent=['Ask your league administrator for the tenant ID, create your player account, and request membership.','Apply with your community details, at least 10 active members and three consenting admin references. Approval is manual.','Upload a full-time screenshot and review the extracted score. Both players confirm the result unless an administrator resolves a dispute.','Contact your league administrator privately for account recovery. Never share your password or authenticator codes.'][i]||''}
+function rememberArenaResume(){try{localStorage.setItem('hc.resume.path',consoleMode?'/?console=1':base)}catch{}}
+function clearArenaResume(){try{localStorage.removeItem('hc.resume.path')}catch{}}
+async function resumeArena(){let previous;try{previous=localStorage.getItem('hc.resume.path')}catch{}if(!previous)return false;const q=new URLSearchParams(previous.split('?')[1]);const slug=q.get('tenant');if(!q.has('console')&&(!slug||!/^[-a-z0-9]+$/.test(slug)))return false;const query=q.has('console')?'console=1':'tenant='+encodeURIComponent(slug)+(q.has('manage')?'&manage=1':'');try{const r=await fetch('/api/league?'+query+'&route=/resume',{cache:'no-store'});if(r.ok){const data=await r.json();if(data.authenticated===true){location.replace('/?'+query);return true}}else if(r.status===401)clearArenaResume()}catch{}return false}
+function setupPublicExtras(){const help=$('publicHelp');help.hidden=false;const section=document.createElement('section');section.className='wrap upcomingGames';section.innerHTML='<h2>More games, more communities</h2><p>New game-management formats and multi-game competitions — coming soon.</p>';$('how').after(section);let seen=false;try{seen=sessionStorage.getItem('hc.newsletter.prompt')==='1'}catch{}if(!seen)setTimeout(()=>{if($('hc').hidden||$('modal').open||document.hidden)return;try{sessionStorage.setItem('hc.newsletter.prompt','1')}catch{}popup('Stay in the Arena','<p>Get season announcements and new competition updates. Subscribing is optional.</p><form id=newsPrompt><label>Email address<input required type=email name=email maxlength=254 autocomplete=email></label><button class=cta>Subscribe</button></form><button type=button onclick="closePopup()">Not now</button>');$('newsPrompt').onsubmit=e=>{e.preventDefault();reachOut('newsletter',e.target,$('error'))}},15000)}
+initConsent();if(params.has('waiting'))waiting();else if(consoleMode||params.has("tenant"))startApp();else (async()=>{if(await resumeArena())return;landing();setupPublicExtras();if(location.hash==='#admin'){history.replaceState(null,'','/');joinLeague(true)}})()
 </script></html>

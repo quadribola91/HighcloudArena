@@ -96,7 +96,16 @@ test('Arena API with MongoDB',async t=>{
  cookie=adminCookie
  assert.equal((await data()).hub.plan,'Pro')
  assert((await data()).office.analytics)
- await call(api+'contact',{confirmed:true,authorized:'on',phone:'+12025550105',name:'Test Admin',email:'contact@example.org',platform:'Discord',url:'https://example.org',community:'Gaming',message:'I manage this public gaming group.'})
+ const application={confirmed:true,authorized:'on',phone:'+12025550105',name:'Test Admin',email:'contact@example.org',platform:'Discord',url:'https://example.org',community:'Gaming',message:'I manage this public gaming group.',memberCount:10,handle:'test-admin',evidenceUrl:'https://example.org/verify',refName1:'First Reference',refEmail1:'first-reference@example.org',refPhone1:'+12025550110',refName2:'Second Reference',refEmail2:'second-reference@example.org',refPhone2:'+12025550111',refName3:'Third Reference',refEmail3:'third-reference@example.org',refPhone3:'+12025550112'}
+ await call(api+'contact',{...application,memberCount:9},400)
+ await call(api+'contact',{...application,refEmail3:application.refEmail2},400)
+ await call(api+'contact',application)
+ await call(api+'contact',{...application,email:'duplicate@example.org'})
+ cookie=ownerCookie
+ const submitted=(await call(api+'data&console=1')).inbox.filter(x=>x.kind==='contact'&&x.url===application.url)
+ assert.equal(submitted.length,1)
+ assert.equal(submitted[0].references.length,3)
+ assert.equal(submitted[0].memberCount,10)
  const {terms,defaults}=await import('../lib/commerce.mjs')
  cookie=ownerCookie
  await platform('configure',{...defaults,ProPlayers:55})
@@ -183,6 +192,15 @@ test('Arena API with MongoDB',async t=>{
  await bill('request',{code:'Premium'})
  await bill('request',{code:'Starter'},400)
  assert.equal((await data()).office.orders.filter(o=>o.status==='Pending').length,2)
+ await hub('divisions',{count:4})
+ assert.deepEqual((await data()).hub.divisions,['Division A','Division B','Division C','Division D'])
+ assert((await data()).teams.every(x=>['Division A','Division B','Division C','Division D'].includes(x.division)))
+ assert.equal((await call(api+'resume&tenant=alpha')).authenticated,true)
+ cookie=second
+ await hub('divisions',{count:2},403)
+ cookie=''
+ await call(api+'resume&tenant=alpha',null,401)
+ cookie=adminCookie
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))
