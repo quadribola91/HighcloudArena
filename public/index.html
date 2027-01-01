@@ -680,7 +680,7 @@ popup(title,'<form id=question>'+fields+'<button class=cta>'+submit+'</button></
 $('question').onsubmit=e=>{e.preventDefault();run(Object.fromEntries(new FormData(e.target)))}
 }
 const field=(k,title,pattern='')=>'<label>'+title+'<input required name="'+k+'" maxlength=70 '+pattern+'></label>'
-function newTenant(){ask('Create community',field('name','Community name')+'<label>Requested plan<select name=plan><option>Starter</option><option>Pro</option><option>Premium</option></select></label><h3>League admin</h3>'+emailField()+'<p>A unique tenant ID is generated from the community name and remains unchanged when renamed.</p>'+'<p>Your chosen plan starts immediately. Save the temporary password on the next screen.</p>',v=>sendAction('platform','create',v),'Create community')}
+function newTenant(){ask('Create community',field('name','Community name')+'<label>Requested plan<select name=plan><option>Starter</option><option>Pro</option><option>Premium</option></select></label><h3>League admin</h3>'+emailField()+'<p>A unique tenant ID is generated from the community name and remains unchanged when renamed.</p>'+'<p>Your chosen plan starts immediately. Save the temporary password on the next screen. Every tenant must complete at least 40 approved competition matches within six months.</p>',v=>sendAction('platform','create',v),'Create community')}
 function newCompetition(id=''){
  const existing=d.catalog.active.find(x=>x.id===id)
  popup(existing?'Schedule '+esc(existing.title):'Create competition','<form id=draw>'+(existing?'':field('name','Competition name'))+'<label>Format<select name=format><option>League</option><option>Cup</option><option>Champions Cup</option></select></label><label>First matchday<input name=start required type=date value="'+new Date().toISOString().slice(0,10)+'"></label><div class=pair><label>Duration<input type=number min=1 max=104 name=length required value=8></label><label>Unit<select name=unit><option value=weeks>Weeks</option><option value=months>Months</option></select></label></div><small>Rounds are spread across your dates. Knockout pairings update automatically after results.</small><div id=qual hidden><label>Qualifiers per team<select name=games><option>3</option><option>4</option><option>5</option></select></label><label>Knockout field<select name=qualify><option value="">Automatic · up to 16</option><option value=16>Round of 16</option><option value=8>Quarter-finals</option><option value=4>Semi-finals</option><option value=2>Final</option></select></label><small>Ranked by points, goal difference, goals scored, then entry order. Odd fields need four qualifiers per team.</small></div><p id=modeHelp></p><button type=button id=pickAll>Select all</button><div style="max-height:230px;overflow:auto">'+(d.teams.map(t=>'<label><input style="width:auto" type=checkbox name=entries value="'+esc(t.id)+'"> '+esc(t.name)+'</label>').join('')||'<p>Add teams first.</p>')+'</div><button class=cta>Generate fixtures</button></form>')
@@ -1059,7 +1059,7 @@ const priceLabel=value=>money(0,value)
 const tiers=['Starter','Pro','Premium']
 
 function cardsFor(c,admin=false){
- return '<div class="arenaTiers">'+tiers.map((name,i)=>'<article><small>'+['ESSENTIALS','GROWTH','UNLIMITED'][i]+'</small><h3>'+name+'</h3><strong>'+priceLabel(annualChoice&&c.annual?Math.round(c[name]*1020)/100:c[name])+'</strong><small> / '+(annualChoice&&c.annual?'year':'month')+'</small><p>'+c[name+'Seats']+' admin seat'+(i?'s':'')+'<br>'+(c[name+'Events']||'Unlimited')+' competitions<br>'+(c[name+'Players']||'Unlimited')+' players<br>'+(c[name+'Scans']||'Unlimited')+' scans per player monthly</p>'+[['reports','Advanced analytics'],['history','Full archive'],['messages','Direct messages']].map(([key,label])=>i>=tiers.indexOf(c[key])?'<div>✓ '+label+'</div>':'').join('')+(admin?action('Request '+name,'buyTier',name,'','cta'):'<button class="hcbtn plain" onclick="selectPlan(\''+name+'\')">Select plan →</button>')+'</article>').join('')+'</div>'
+ return '<div class="arenaTiers">'+tiers.map((name,i)=>'<article><small>'+['ESSENTIALS','GROWTH','UNLIMITED'][i]+'</small><h3>'+name+'</h3><strong>'+priceLabel(annualChoice&&c.annual?Math.round(c[name]*1020)/100:c[name])+'</strong><small> / '+(annualChoice&&c.annual?'year':'month')+'</small><p>'+c[name+'Seats']+' admin seat'+(i?'s':'')+'<br>'+(c[name+'Events']||'Unlimited')+' competitions<br>'+(c[name+'Players']||'Unlimited')+' players<br>'+(c[name+'Scans']||'Unlimited')+' scans per player monthly</p><div>✓ Basic community & global awards</div>'+(i?'<div>✓ Advanced verified award categories</div>':'')+(i===2?'<div>✓ Custom community awards & printable certificates</div>':'')+[['reports','Advanced analytics'],['history','Full archive'],['messages','Direct messages']].map(([key,label])=>i>=tiers.indexOf(c[key])?'<div>✓ '+label+'</div>':'').join('')+(admin?action('Request '+name,'buyTier',name,'','cta'):'<button class="hcbtn plain" onclick="selectPlan(\''+name+'\')">Select plan →</button>')+'</article>').join('')+'</div>'
 }
 function terms(c){
  return c.annual?'<div class=actions>'+button('Monthly','switchPeriod(false)',annualChoice?'':'cta')+button('Annual · save 15%','switchPeriod(true)',annualChoice?'cta':'')+'</div>':''
@@ -1103,7 +1103,7 @@ function financeView(){
 function platformPage(){
  const list=d.network,all=list.flatMap(t=>t.orders),paid=all.filter(o=>o.status==='Approved'&&o.method==='Manual')
  const metrics=[['Communities',list.length],['On trial',list.filter(t=>t.balance.state==='Trial').length],['Subscribers',list.filter(t=>t.balance.state==='Subscribed').length],['Awaiting payment',all.filter(o=>o.status==='Pending').length],['Verified receipts',priceLabel(paid.reduce((n,o)=>n+(o.usd??usdValue(o.amount)),0))],['Usage outstanding',priceLabel(list.reduce((n,t)=>n+t.balance.due,0))]]
- return '<div class=commandHero><small>HIGHCLOUDINC ARENA &nbsp; / &nbsp; ADMINISTRATION</small><h1>Platform overview</h1><div class=actions>'+button('Billing policy','chargeSettings()')+button('Review payments','financeView()')+button('+ Community','newTenant()')+'</div></div><div class="cards metrics">'+metrics.map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><h2>Communities</h2>'+list.map(t=>'<section>'+row('<h2>'+esc(t.name)+'</h2><small>Tenant ID · '+esc(t.slug)+'</small>','<a href="/?tenant='+t.slug+'&manage=1&dashboard=1">Open community ↗</a>')+billingBadge(t.balance)+'<p>'+t.limits.admins+' admins · '+t.limits.roster+' players · '+t.limits.active+' competitions · '+t.balance.used+' postpaid scans · '+priceLabel((t.balance.loyalty||0)/100)+' renewal credits</p><div class=actions>'+action('Assign tier','planChoice',t.slug,'')+action('Extend trial','accessWindow',t.slug,'')+action('Billing controls','manageDebt',t.slug,'')+button(t.hasOwner?'Update admin':'Create admin',"issueOwner('"+t.slug+"',"+t.hasOwner+")")+'</div><details><summary>Invoices and signed agreements</summary>'+agreementHistory(t.agreements)+orders(t.orders,t.slug)+'</details></section>').join('')
+ return '<div class=commandHero><small>HIGHCLOUDINC ARENA &nbsp; / &nbsp; ADMINISTRATION</small><h1>Platform overview</h1><div class=actions>'+button('Billing policy','chargeSettings()')+button('Review payments','financeView()')+button('+ Community','newTenant()')+'</div></div><div class="cards metrics">'+metrics.map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><h2>Communities</h2>'+list.map(t=>'<section>'+row('<h2>'+esc(t.name)+'</h2><small>Tenant ID · '+esc(t.slug)+'</small>','<a href="/?tenant='+t.slug+'&manage=1&dashboard=1">Open community ↗</a>')+billingBadge(t.balance)+activityPanel(t.activity)+'<p>'+t.limits.admins+' admins · '+t.limits.roster+' players · '+t.limits.active+' competitions · '+t.balance.used+' postpaid scans · '+priceLabel((t.balance.loyalty||0)/100)+' renewal credits</p><div class=actions>'+action('Assign tier','planChoice',t.slug,'')+action('Extend trial','accessWindow',t.slug,'')+action('Billing controls','manageDebt',t.slug,'')+button(t.hasOwner?'Update admin':'Create admin',"issueOwner('"+t.slug+"',"+t.hasOwner+")")+'</div><details><summary>Invoices and signed agreements</summary>'+agreementHistory(t.agreements)+orders(t.orders,t.slug)+'</details></section>').join('')
 }
 function meterTerms(t,c,mode,cap){
  return 'Arena usage agreement v1 · '+t.name+' ('+t.slug+'). I am authorised to bind this community. After the trial or paid term, pay-as-you-go replaces monthly fees with Starter limits. Each successful screenshot scan, even if the result is never submitted, uses one allocated prepaid credit first. Failed scans and manual entries are free. '+(mode==='postpaid'?'I accept postpaid charges of USD '+c.unit.toFixed(2)+' per scan for individually authorised players after their credits run out, up to '+cap+' postpaid scans (USD '+(cap*c.unit).toFixed(2)+') per UTC calendar month. Payment is due by month end. Unpaid bills restrict uploads. Credits allocated to the same player in either of the next two calendar months clear their overdue units first. Older balances require manual settlement. ':'Prepaid only. No credit means no scan. ')+'Breaches may result in restricted uploads. Changing modes does not cancel outstanding charges. Contact support for disputes.'
@@ -1141,7 +1141,7 @@ const ratio=(n,total)=>total?(100*n/total).toFixed(1)+'%':'—'
 return '<h1>Advanced reports</h1><div class="cards metrics">'+[['Match completion',ratio(sum('played'),sum('total'))],['Goals per game',sum('played')?(sum('goals')/sum('played')).toFixed(2):'—'],['Disputes per fixture',ratio(sum('disputes'),sum('total'))]].map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><section><h2>Competition comparison</h2><table><tr>'+['Competition','Played','Goals','Home wins','Draws','Away wins','Confirmed','Scan matches','Disputes'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+a.map(r=>'<tr>'+[esc(r.title),r.played+'/'+r.total,r.goals,r.home,r.draws,r.played-r.home-r.draws,r.confirmed,r.verified,r.disputes].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><p>Includes active and archived competitions across league and cup matches. Confirmed counts opponent approvals. Scan matches count reports whose score matched a screenshot.</p></section>'
 }
 let d,tab=({fixtures:'Fixtures',coop:'Co-op',review:'Account review'})[params.get('view')]||(params.has('dashboard')?'Dashboard':'Overview'),div='Elite',stats,played,upcoming,news,team
-const pages=['Overview','Standings','Leaderboards','Co-op','Community chat','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','Arena news','News','Tournament','Rules','Competitions']
+const pages=['Overview','Standings','Leaderboards','Awards','Co-op','Community chat','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','Arena news','News','Tournament','Rules','Competitions']
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const button=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>',go=(p,label=p,cls='link')=>button(label,"show('"+p+"')",cls)
 
@@ -1306,7 +1306,7 @@ if(!force&&$('modal').open&&$('roomFeed')&&d?.hub?.muted!==v.hub?.muted){d=v;ren
 if(!force&&$('modal').open&&$('thread')&&d?.version!==v.version){const draft=$('compose').elements.text.value;const mode=$('compose').dataset.mode;d=v;render();messages(mode);$('compose').elements.text.value=draft;return}if(!force&&$('modal').open&&$('privateLog')&&v?.hub?.features.direct===false){$('modal').close();$('modal').innerHTML='';d=v;render();return}
 if(!force&&((d?.hub?.statsLog&&!v.hub?.statsLog)||(d?.hub?.features.direct&&!v.hub?.features.direct)||(!d?.hub?.muted&&v.hub?.muted))){$('modal').close();$('modal').innerHTML='';d=v;render();return}
 if(!force&&!d?.locked&&($('modal').open||d?.hub?.trialNotices?.at(-1)?.id===v.hub?.trialNotices?.at(-1)?.id&&d?.hub?.balance?.state===v.hub?.balance?.state&&d?.version===v.version&&d.me?.id===v.me?.id&&d.office?.limits.plan===v.office?.limits.plan&&d.allowance?.month===v.allowance?.month))return;d=v;render()}
-const edit=(type,id='',label='Edit')=>d.admin&&!(type==='matches'&&d.hub.format&&!id)&&(!d.catalog.closed||type==='account')&&!(type==='matches'&&reportFor(id))?button(label,"openEditor('"+type+"','"+id+"')"):''
+const edit=(type,id='',label='Edit')=>d.admin&&!(type==='matches'&&d.hub.format&&!id)&&(!d.catalog.closed||type==='account')&&!(type==='matches'&&(reportFor(id)||d.matches.find(m=>m.id===id&&m.a!=='')))?button(label,"openEditor('"+type+"','"+id+"')"):''
 const order=(a,b)=>a.date.localeCompare(b.date)
 function calculate(){
 stats=d.teams.map(t=>({...t,p:0,w:0,l:0,d:0,f:0,g:0,pts:-t.penalty,clean:0,run:0,best:0}))
@@ -1381,7 +1381,7 @@ function scheduleCoop(id=''){
  draw();f.elements.format.onchange=draw
  f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),home=v.getAll('home'),away=v.getAll('away');if(new Set([...home,...away]).size!==home.length+away.length){$('error').textContent='Each player must be different.';return}post('/save',{version:d.version,type:'matches',item:{id,stage:'Co-op',home:'derived',away:'derived',a:'',b:'',date:v.get('date'),rosterHome:home,rosterAway:away}})}
 }
-function games(arr){return arr.map(m=>'<div class=line><small style="text-align:center;margin-bottom:9px">'+esc(m.date)+' · '+esc(formatName(m))+'</small><div class=match><span>'+esc(sideName(m,'home'))+'</span><span class=score>'+(m.a===''?'vs':m.a+' – '+m.b)+'</span><span>'+esc(sideName(m,'away'))+'</span></div>'+((d.admin||myMatch(m))&&!d.catalog.closed&&m.a===''&&!reportFor(m.id)?action('↑ Upload result','scoreForm',m.id,'submit','cta'):'')+(d.hub.canManageStats&&!d.catalog.closed&&m.a!==''?action('Match details','matchDetails',m.id,''):'')+(d.me&&m.a!==''?action('Co-op evaluations','coopDialog',m.id,''):'')+edit('matches',m.id,'Edit match')+'</div>').join('')||empty}
+function games(arr){return arr.map(m=>'<div class=line><small style="text-align:center;margin-bottom:9px">'+esc(m.date)+' · '+esc(formatName(m))+'</small><div class=match><span>'+esc(sideName(m,'home'))+'</span><span class=score>'+(m.a===''?'vs':m.a+' – '+m.b)+'</span><span>'+esc(sideName(m,'away'))+'</span></div>'+((d.admin||myMatch(m))&&!d.catalog.closed&&m.a===''&&!reportFor(m.id)?action('↑ Upload result','scoreForm',m.id,'submit','cta'):'')+(d.hub.canManageStats&&!d.catalog.closed&&m.a!==''?action('Match details','matchDetails',m.id,''):'')+(d.me&&m.a!==''?action('Co-op evaluations','coopDialog',m.id,''):'')+edit('matches',m.id,'Edit match')+resultControls(m)+'</div>').join('')||empty}
 function posts(arr){return arr.map(n=>'<article class=line><small>'+esc(n.date)+' · League admin</small><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p>'+edit('news',n.id)+'</article>').join('')||empty}
 const art=''
 async function personalFile(){
@@ -1397,7 +1397,7 @@ function legacyArchive(id){
 function limitedPage(){
  $('ownerLink').textContent='Tenant ID · '+d.catalog.slug
  $('nav').hidden=false
- $('nav').innerHTML=['Friendlies','Leaderboards','Arena news','Plans & billing',...(d.admin?['Account review']:[])].map(p=>go(p,p,p===tab?'selected':'')).join('')
+ $('nav').innerHTML=['Friendlies','Leaderboards','Arena news','Plans & billing',...(d.admin?['Discipline','Account review']:[])].map(p=>go(p,p,p===tab?'selected':'')).join('')
  if(['Leaderboards','Arena news','Account review'].includes(tab)){ $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings',go('Friendlies')+button('Sign out',"post('/logout',{})"));$('app').innerHTML=tab==='Leaderboards'?networkLeaderboardPage():tab==='Arena news'?arenaNewsPage():accountReviewPage();return }
  $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings','<h4>Community</h4>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Plans & billing','playerPlan()')+button('Export my personal data','personalFile()'))+button('Support & WhatsApp','supportBot()')+button('Sign out',"post('/logout',{})"))
  const records=d.admin&&d.catalog.active.length?'<section><h3>Archive past competitions</h3>'+d.catalog.active.map(e=>row(esc(e.title),action('Archive','legacyArchive',e.id,''))).join('')+'</section>':''
@@ -1416,7 +1416,7 @@ if(consoleMode){
  return
 }
 $('ownerLink').innerHTML=((d.me.id==='root'||params.has('manage'))?'<a href="/?console=1" style="color:white">Platform console</a> · ':'')+'Tenant ID · '+esc(tenantSlug)+(d.admin?' '+button('Export','exportMenu()'):'')
-if(!d.admin&&['Advanced reports','HighCloudInc Arena','Account review'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
+if(!d.admin&&['Advanced reports','HighCloudInc Arena','Discipline','Account review'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
 document.body.classList.toggle('otherTenant',d.catalog.slug!=='wngn')
 calculate()
 if(!window.restoredPage){window.restoredPage=true;try{const saved=localStorage.getItem(marker('page'));if([...pages,'Dashboard','Plans & billing','Advanced reports','Account review'].includes(saved)&&!params.has('event')&&!params.has('reports')&&!params.has('view'))tab=saved}catch{}}startSocial()
@@ -1426,7 +1426,7 @@ let s=d.settings[0],n=news[0],results=played.slice().reverse()
 document.title=s.name+' | HighCloudInc Arena'
 $('brand').innerHTML='<strong><span class=crest></span><span>'+esc(d.hub.theme?.brand||s.name)+'<small>Gaming Community</small></span></strong>'+activityStrip()+'<div class=actions>'+(d.me?.role==='User'&&!d.catalog.closed?button('↑ Upload result','chooseFixture()','cta'):'')+settingsMenu()+'</div>'
 if(tab==='Community chat'&&!d.hub.features.chat)tab='Overview'
-$('nav').innerHTML=[...pages,...(d.admin?['Account review']:[])].filter(p=>p!=='Community chat'||d.hub.features.chat).map(p=>go(p,p,p===tab?'selected':'')).join('')
+$('nav').innerHTML=[...pages,...(d.admin?['Discipline','Account review']:[])].filter(p=>p!=='Community chat'||d.hub.features.chat).map(p=>go(p,p,p===tab?'selected':'')).join('')
 let html=row('<h1>'+tab+'</h1>',edit(({Teams:'teams',News:'news',Fixtures:'matches',Tournament:'matches',Results:'matches',Rules:'settings'})[tab]||'',tab==='Rules'?'1':'',tab==='Rules'?'Edit rules':'+ Add'))
 if(!['Teams','News','Fixtures','Tournament','Results','Rules'].includes(tab))html='<h1>'+tab+'</h1>'
 switch(tab){
@@ -1438,14 +1438,16 @@ case 'HighCloudInc Arena':html=platformPage();break
 case 'Advanced reports':html=analyticsPage()+historyStats();break
 case 'Dashboard':html=dashboard()+globalBoard();break
 case 'Leaderboards':html=networkLeaderboardPage();break
+case 'Awards':html=tenantAwardsPage();break
+case 'Discipline':html=disciplinePage();break
 case 'Arena news':html=arenaNewsPage();break
 case 'Account review':html=d.admin?accountReviewPage():'<p>Administrator access required.</p>';break
 case 'Co-op':html='<h1>Co-op matches</h1><p>Team fixtures, independent of solo standings and knockout progression.</p>'+(d.admin&&!d.catalog.closed?button('+ Schedule Co-op','scheduleCoop()','cta'):'')+'<section><h2>Upcoming</h2>'+games(upcoming.filter(m=>m.rosters))+'</section><section><h2>Results</h2>'+games(results.filter(m=>m.rosters))+'</section>';break
 case 'Overview':html='<div class=hero>'+art+'<b class=tag>'+esc(s.season)+' &nbsp; / &nbsp; '+(n?'Latest news':'League hub')+'</b><h1>'+esc(d.hub.theme?.headline||n?.title||s.name)+'</h1><p>'+esc(d.hub.theme?.welcome||n?.body||'Follow your league here.')+'</p>'+go(n?'News':'Rules',n?'Read update →':'View rules','cta')+go('Friendlies','Friendly matches')+button('Support','supportBot()')+'</div>'+(d.hub.theme?.layout==='compact'?'':'<section>'+row('<h2>Community activity</h2>',go('Calendar'))+bars([['Matches played',played.length],['Upcoming',upcoming.length],['Confirmed friendlies',d.hub.friendlies.filter(f=>f.status==='Confirmed').length]])+'</section>')+'<div class=grid><div>'+table(true)+'<section>'+row('<h2>League news</h2>',go('News','All news ↗'))+posts(news.slice(0,2))+'</section></div><div><section>'+row('<h2>Latest results</h2>',go('Results','View all ↗'))+games(results.slice(0,3))+'</section><section>'+row('<h2>Up next</h2>',go('Fixtures','Schedule ↗'))+games(upcoming.slice(0,3))+'</section></div></div>';break
-case 'Standings':html+=go('Dashboard','My dashboard','cta')+go('Leaderboards','Global leaderboards')+table()+globalBoard();break
+case 'Standings':html+=go('Dashboard','My dashboard','cta')+go('Leaderboards','Global leaderboards')+go('Awards','Community awards')+(d.admin?go('Discipline','Points deductions'):'')+table()+globalBoard();break
 case 'News':html+='<section>'+posts(news)+'</section>';break
 case 'Teams':html+='<div class=cards>'+(stats.map(t=>'<section><h3>'+badge(t)+'</h3><b>'+esc(t.player)+'</b> · '+esc(t.division)+'<p>'+t.w+' wins · '+t.d+' draws · '+t.l+' losses</p>'+button('Match history',"historyFor('"+t.id+"')")+edit('teams',t.id)+'</section>').join('')||empty)+'</div>';break
-case 'Rules':html+='<section><p>'+esc(s.rules)+'</p></section>';break
+case 'Rules':html+='<section><p>'+esc(s.rules)+'</p></section><section><h2>Tenant activity policy</h2><p>Complete at least 40 unique, approved competition matches every rolling six months. New communities receive six months of grace. Communities below the target after the grace period are marked for Arena review; data is not deleted automatically under this policy.</p>'+activityPanel(d.hub.activity)+'</section>';break
 case 'Calendar':html+=calendarView();break
 case 'Fixtures':case 'Results':html+=(tab==='Fixtures'&&d.admin&&!d.catalog.closed?button('+ Schedule Co-op','scheduleCoop()','cta'):'')+'<section>'+games(tab==='Fixtures'?upcoming:results)+'</section>';break
 case 'Tournament':{const e=competitionItems().find(x=>x.id===d.catalog.selected);if(e?.period)html+='<section>'+esc(e.period)+' · '+esc(e.start)+' to '+esc(e.end)+'</section>'}html+='<section><h2>Cup fixtures & results</h2>'+games([...upcoming,...results].filter(m=>m.stage!=='League'&&m.stage!=='Co-op'))+'</section>';break
@@ -1461,7 +1463,7 @@ html+='</div>'
 if(tab==='Records')for(let [title,fn] of [['Biggest win',m=>Math.abs(m.a-m.b)],['Highest scoring match',m=>m.a+m.b]]){
 let max=Math.max(...league.map(fn));html+='<section><h3>'+title+'</h3>'+games(league.filter(m=>fn(m)===max&&(title!=='Biggest win'||max>0)))+'</section>'}
 }
-$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+billingBadge(d.hub.balance)+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html
+$('app').innerHTML=button('← Back','pageBack()','goBack')+toolsBar()+billingBadge(d.hub.balance)+(['Overview','Dashboard','Competitions'].includes(tab)?activityPanel(d.hub.activity):'')+'<div class=scope>'+esc(s.season)+(d.catalog.closed?' · Archived':'')+' &nbsp; '+go('Competitions','Switch competition')+'</div>'+html
 if(tab==='Community chat')mountRoom()
 }
 const pageStack=[],dialogs=[]
@@ -1625,7 +1627,7 @@ return '<div class=line><small>'+esc(m.date)+' · '+esc(formatName(m))+'</small>
 (r.reviewer?'<p>'+esc(r.reviewer)+(r.alternative?' proposed '+r.alternative.a+' – '+r.alternative.b+'<br>'+esc(r.objection):' confirmed this score.')+'</p><small>'+esc(r.counterCheck)+'</small>'+proof('counter','View opposing evidence'):'')+
 (r.decision?'<p>Decision by '+esc(r.official)+' · '+esc(r.decision)+'</p>':'')+
 (m.rosters?action('Co-op screenshots','coopDialog',m.id,''):'')+(r.status==='Pending'&&review?'<small>'+approvalIds(r).length+' of '+approvalGoal(m)+' approvals</small>':'')+(review?'<div class=actions>'+action('Approve '+r.a+' – '+r.b,'scoreForm',m.id,'approve','cta')+action('Dispute','scoreForm',m.id,'dispute','danger')+'</div>':r.status==='Pending'?'<small>'+approvalIds(r).length+' of '+approvalGoal(m)+' approvals</small>':'')+
-(['Disputed','Pending'].includes(r.status)&&d.admin?action('Publish admin ruling','scoreForm',m.id,'resolve','cta'):''))+'</div>'}
+(['Disputed','Pending'].includes(r.status)&&d.admin?action('Publish admin ruling','scoreForm',m.id,'resolve','cta'):''))+resultControls(m)+'</div>'}
 function accountForm(){
 let options=d.teams.filter(t=>!d.accounts.some(a=>a.team===t.id)).map(t=>'<option value="'+t.id+'">'+esc(t.name)+' · '+esc(t.player)+'</option>').join('')
 popup('Add user','<b class=tag>'+esc(d.settings[0].name)+'</b><p>Access is limited to this community.</p><form id=access><label>Member name<input required maxlength=60 name=name></label>'+emailField()+'<label>Role<select name=role><option>User</option>'+(isRoot()?'<option>Admin</option>':'')+'</select></label><div id=linkTeam><label>Team<select name=team><option value=new>Create a new team</option>'+options+'</select></label><div id=teamDetails><label>Team name<input required maxlength=80 name=teamName></label><label>eFootball name<input maxlength=80 name=player placeholder="Defaults to member name"></label><label>Division<select name=division>'+leagueDivisions().map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label></div></div><button class=cta>Create account</button></form>')
@@ -1737,7 +1739,7 @@ else if(response.temporary)popup('Account details','<label>Username<input readon
 }catch(e){if($('modal').open)$('error').textContent=e.message;else if($('gateError'))$('gateError').textContent=e.message;else alert(e.message)}}
 function openEditor(type,id=''){
 if(type==='matches'&&d.matches.find(m=>m.id===id)?.rosters)return scheduleCoop(id)
-let obj=d[type]?.find(x=>x.id===id)||{},fields={login:'password',teams:'player name division penalty reason',matches:'home away date stage a b',news:'title date body',settings:'name season rules'}[type]
+let obj=d[type]?.find(x=>x.id===id)||{},fields={login:'password',teams:'player name division',matches:'home away date stage a b',news:'title date body',settings:'name season rules'}[type]
 let opts={division:leagueDivisions(),stage:['League','Qualifier','Round of 16','Group stage','Play-off','Quarter-final','Semi-final','Final'],home:d.teams.map(t=>t.id),away:d.teams.map(t=>t.id)}
 let labels={player:'Player display name',name:type==='teams'?'Team name':'League name',penalty:'Points deducted',reason:'Reason for deduction',password:'Password',a:'Home goals',b:'Away goals',stage:'Competition / round'}
 let body=fields.split(' ').map(k=>{
@@ -1881,20 +1883,76 @@ function arenaAnnouncement(i=-1){
  ask(n.id?'Edit announcement':'Publish to all communities','<label>Title<input required name=title maxlength=100 value="'+esc(n.title||'')+'"></label><label>Message<textarea required name=body minlength=10 maxlength=2500 rows=6>'+esc(n.body||'')+'</textarea></label><label>Type<select name=kind>'+['Update','Tournament'].map(v=>'<option '+(n.kind===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Entry<select name=entry>'+['All','Free','Paid'].map(v=>'<option '+(n.entry===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Planned match date (optional)<input name=date type=date value="'+esc(n.date||'')+'"></label><label>Entry price in coins (paid tournaments only)<input name=coins type=number min=0 max=1000000 step=1 value="'+(n.coins||0)+'"></label><p>All current and future tenant members can see published announcements. Payment and prize settlement are not enabled by this announcement.</p>',v=>sendAction('platform','announcement',{...v,id:n.id}),'Publish announcement')
 }
 function withdrawArenaNews(i){const n=d.arenaNews[i];if(n)sendAction('platform','announcement',{id:n.id,withdraw:true})}
-let boardYear=new Date().getUTCFullYear(),boardMode='Solo',boardCache=null,boardPending=null,scheduleCache=null,schedulePending=null
+let boardYear=new Date().getUTCFullYear(),boardMonth=0,boardMode='Solo',boardCache=null,boardPending=null,scheduleCache=null,schedulePending=null
 function boardTable(headers,rows){
  return '<div class=networkTable><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(String(v??'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p>No eligible verified results yet.</p>')
 }
 function boardSelect(year){if(Number.isInteger(+year)&&+year>=2000&&+year<=new Date().getUTCFullYear()){boardYear=+year;render()}}
 function boardTab(mode){boardMode=mode;render()}
+function activityPanel(a){
+ if(!a)return ''
+ return '<section class="line"><div class=actions><b>Tenant activity · '+esc(a.status)+'</b><span>'+a.completed+' / '+a.target+' verified matches</span></div><progress style="width:100%" max="'+a.target+'" value="'+Math.min(a.target,a.completed)+'"></progress><small>Rolling six months · '+a.remaining+' more matches required. '+(a.status==='Grace period'?'Initial grace ends '+new Date(a.deadline).toLocaleDateString()+'. ':a.status==='Needs review'?'Below target; Arena administrators may review this community. ':'')+'Only approved competition results count.</small></section>'
+}
+function disciplinePage(){
+ if(!d.admin)return '<p>Administrator access required.</p>'
+ return '<h1>Discipline & points deductions</h1><p>Apply or reverse deductions in the selected competition. Every adjustment requires a recorded reason. Team creation no longer changes deductions.</p><section>'+d.teams.map(t=>row('<b>'+esc(t.name)+'</b><small>'+esc(t.penalty||0)+' points deducted · '+esc(t.reason||'No current deduction')+'</small>',d.catalog.closed?'':action('Adjust points','penaltyForm',t.id,''))).join('')+'</section><section><h2>Adjustment history</h2>'+boardTable(['Date','Team','Previous deduction','New deduction','Reason','Administrator'],(d.hub.disciplineHistory||[]).slice().reverse().map(h=>[new Date(h.at).toLocaleString(),team(h.team)?.name||'Former team',h.before,h.points,h.reason,h.by]))+'</section>'
+}
+function penaltyForm(id){
+ const t=d.teams.find(x=>x.id===id);if(!t)return
+ ask('Adjust points · '+esc(t.name),'<p>Enter the total points to deduct. Set 0 to reverse a deduction.</p><label>Points deducted<input required type=number min=0 max=999 name=points value="'+(t.penalty||0)+'"></label>'+reasonInput(),v=>sendAction('discipline','adjust',{...v,id}),'Save deduction')
+}
+function reasonInput(){return '<label>Reason<textarea required minlength=10 maxlength=800 name=reason></textarea></label>'}
+function resultControls(m){
+ if(!d.admin||d.catalog.closed)return ''
+ const last=(d.hub.resultChanges||[]).filter(h=>h.match===m.id).at(-1)
+ if(m.a===''&&!reportFor(m.id)&&!last)return ''
+ return '<div class=actions>'+((m.a!==''||reportFor(m.id))?action('Edit result','resultChangeForm',m.id,'edit')+action('Reopen / undo upload','resultChangeForm',m.id,'reopen'):'')+(last&&last.action!=='undo'?action('Undo last change','resultChangeForm',m.id,'undo'):'')+((d.hub.resultChanges||[]).some(h=>h.match===m.id)?action('Result history','resultHistory',m.id,''):'')+'</div>'
+}
+function resultChangeForm(id,mode){
+ const m=d.matches.find(x=>x.id===id),r=reportFor(id);if(!m)return
+ const scores=mode==='edit'?'<label>Home goals<input required type=number min=0 max=999 name=a value="'+(m.a===''?(r?.a??''):m.a)+'"></label><label>Away goals<input required type=number min=0 max=999 name=b value="'+(m.b===''?(r?.b??''):m.b)+'"></label>':''
+ ask(mode==='edit'?'Correct match result':mode==='undo'?'Undo last result change':'Reopen match','<p>'+scoreLine(m)+'</p><p>Corrections update standings and rankings. Earlier knockout rounds with dependent fixtures cannot be changed. Original evidence is retained in the audit record.</p>'+scores+reasonInput(),v=>sendAction('result-change',mode,{...v,id,action:mode}),'Confirm change')
+}
+function resultHistory(id){popup('Result history',boardTable(['Date','Action','Before','After','Reason','Administrator'],(d.hub.resultChanges||[]).filter(h=>h.match===id).slice().reverse().map(h=>[new Date(h.at).toLocaleString(),h.action,h.before.a===''?'Scheduled':h.before.a+' – '+h.before.b,h.after.a===''?'Scheduled':h.after.a+' – '+h.after.b,h.reason,h.by])))}
+let tenantAwardYear=new Date().getUTCFullYear(),tenantAwardMonth=0,tenantAwardEvent='',tenantAwardCache=null,tenantAwardPending=''
+function tenantAwardsPage(){
+ queueMicrotask(refreshTenantAwards)
+ return '<h1>Community awards</h1><p>Recognize verified performances within your own community. '+go('Leaderboards','Arena global awards')+'</p><section><div class=networkTabs><label>Year<input type=number min=2000 max='+new Date().getUTCFullYear()+' value='+tenantAwardYear+' onchange="tenantAwardYear=Number(this.value);render()"></label><label>Period<select onchange="tenantAwardMonth=Number(this.value);render()"><option value=0>Full year</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'" '+(tenantAwardMonth===i+1?'selected':'')+'>'+new Date(Date.UTC(2000,i,1)).toLocaleString(undefined,{month:'long',timeZone:'UTC'})+'</option>').join('')+'</select></label><label>Competition<select onchange="tenantAwardEvent=this.value;render()"><option value="">All competitions</option>'+[...d.catalog.active,...d.catalog.past].filter(e=>e.id).map(e=>'<option value="'+esc(e.id)+'" '+(tenantAwardEvent===e.id?'selected':'')+'>'+esc(e.title)+'</option>').join('')+'</select></label></div><div id=tenantAwardHost>Loading awards…</div></section>'
+}
+async function refreshTenantAwards(){
+ const host=$('tenantAwardHost');if(!host)return
+ const key=[d.version,tenantAwardYear,tenantAwardMonth,tenantAwardEvent].join(':')
+ if(tenantAwardCache?.key===key){host.innerHTML=tenantAwardContent(tenantAwardCache);return}
+ if(tenantAwardPending===key)return
+ tenantAwardPending=key
+ try{
+ const r=await fetch(endpoint('/tenant-awards')+'&year='+tenantAwardYear+'&month='+tenantAwardMonth+'&competition='+encodeURIComponent(tenantAwardEvent)),b=await r.json()
+ if(!r.ok)throw Error(typeof b==='string'?b:'Awards unavailable')
+ if(key===[d.version,tenantAwardYear,tenantAwardMonth,tenantAwardEvent].join(':')){tenantAwardCache={...b,key};if($('tenantAwardHost'))$('tenantAwardHost').innerHTML=tenantAwardContent(tenantAwardCache)}
+ }catch(e){if($('tenantAwardHost'))$('tenantAwardHost').textContent=e.message}finally{if(tenantAwardPending===key)tenantAwardPending=''}
+}
+function tenantAwardContent(b){
+ const awards=b.published?.categories||b.candidates
+ return '<h2>'+esc(d.settings[0].name)+' · '+b.year+' awards</h2><p>'+ (b.published?'Official published awards':'Provisional nominees · ties share automatic awards. Publish when the period closes.')+'</p><p>'+esc(b.plan)+' plan · '+(b.plan==='Starter'?'Core awards. Pro unlocks advanced categories.':b.plan==='Pro'?'Core and advanced statistical awards.':'All categories and custom awards.')+'</p><div class=awardGrid>'+awards.map((a,i)=>'<article><h3>'+esc(a.title)+'</h3><small>'+esc(a.criterion)+'</small><p><b>'+esc(a.winners.map(w=>w.name).join(' / ')||'Not enough eligible data')+'</b></p>'+(a.value!=null?'<span>'+esc(String(a.value))+'</span>':'')+(b.published&&b.plan==='Premium'&&a.winners.length?button('Print certificate','awardCertificate('+i+')'):'')+'</article>').join('')+'</div>'+(b.canPublish&&b.ended&&!b.published&&awards.some(a=>a.winners.length)?button('Publish official awards','publishTenantAwards()','cta'):'')+(b.canPublish&&!b.published&&b.plan==='Premium'?button('Add custom award','customAwardForm()'):'')+(b.hall.length?'<h2>Hall of fame</h2>'+b.hall.map(h=>'<details><summary>'+h.year+(h.month?' / month '+h.month:'')+' · '+esc(b.events.find(e=>e.id===h.competition)?.title||'Community')+'</summary>'+h.categories.filter(a=>a.winners.length).map(a=>'<p><b>'+esc(a.title)+'</b> · '+esc(a.winners.map(w=>w.name).join(' / '))+'</p>').join('')+'</details>').join(''):'')
+}
+function customAwardForm(){
+ const players=d.accounts.filter(a=>a.role==='User')
+ ask('Create custom award',field('title','Award title')+'<label>Winner<select name=player required>'+players.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></label><label>Selection criteria and justification<textarea required name=criterion minlength=10 maxlength=400></textarea></label>',v=>sendAction('tenant-awards','custom',{...v,year:tenantAwardYear,month:tenantAwardMonth,competition:tenantAwardEvent}),'Add award')
+}
+function publishTenantAwards(){sendAction('tenant-awards','publish',{year:tenantAwardYear,month:tenantAwardMonth,competition:tenantAwardEvent})}
+function awardCertificate(i){
+ const b=tenantAwardCache,a=b?.published?.categories[i];if(!a)return
+ const w=window.open('','_blank');if(!w)return alert('Permit pop-ups to print a certificate.')
+ w.document.write('<!doctype html><title>Arena award certificate</title><main style="font:20px system-ui;text-align:center;border:6px double #a88432;padding:60px;margin:30px"><p>HIGHCLOUDINC ARENA · '+esc(d.settings[0].name)+'</p><h1>'+esc(a.title)+'</h1><p>Presented to</p><h2>'+esc(a.winners.map(w=>w.name).join(' / '))+'</h2><p>'+esc(String(b.year))+' · '+esc(a.criterion)+'</p></main>');w.document.close();w.print()
+}
 function networkLeaderboardPage(){
  queueMicrotask(refreshNetworkBoard)
- return '<h1>Global leaderboards</h1><p>Compare verified competition results across Arena communities, including archived competitions. Detailed individual records remain subject to your plan.</p><section><div class=networkTabs><label>Calendar year (UTC)<input type=number min=2000 max='+new Date().getUTCFullYear()+' value='+boardYear+' onchange="boardSelect(this.value)"></label>'+['Solo','Match stats','Co-op','Communities','Awards'].map(mode=>button(mode,"boardTab('"+mode+"')",mode===boardMode?'selected':'')).join('')+'</div><div id=networkBoardContent>'+(boardCache?.year===boardYear?networkBoardContent(boardCache):'<p>Loading verified rankings…</p>')+'</div></section>'
+ return '<h1>Global leaderboards</h1><p>Compare verified competition results across Arena communities, including archived competitions. Detailed individual records remain subject to your plan.</p><section><div class=networkTabs><label>Calendar year (UTC)<input type=number min=2000 max='+new Date().getUTCFullYear()+' value='+boardYear+' onchange="boardSelect(this.value)"></label><label>Period<select onchange="boardMonth=Number(this.value);render()"><option value=0>Full year</option>'+Array.from({length:12},(_,i)=>'<option value='+(i+1)+' '+(boardMonth===i+1?'selected':'')+'>'+new Date(Date.UTC(2000,i,1)).toLocaleString(undefined,{month:'long',timeZone:'UTC'})+'</option>').join('')+'</select></label>'+['Solo','Match stats','Co-op','Communities','Awards'].map(mode=>button(mode,"boardTab('"+mode+"')",mode===boardMode?'selected':'')).join('')+'</div><div id=networkBoardContent>'+(boardCache?.year===boardYear&&boardCache?.month===boardMonth?networkBoardContent(boardCache):'<p>Loading verified rankings…</p>')+'</div></section>'
 }
 function networkBoardContent(b){
  if(boardMode==='Awards'){
   const awards=b.awards?.categories||b.candidates
-  return '<h2>'+b.year+' Arena awards</h2><p>'+(b.awards?'Official awards · published '+esc(new Date(b.awards.publishedAt).toLocaleDateString()):'Provisional candidates · official awards can be published after the year ends. Ties share the award. Only verified results qualify.')+'</p><div class=awardGrid>'+awards.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+esc(a.criterion)+'</small><p><b>'+ (a.winners.length?esc(a.winners.map(w=>w.name+(w.community===w.name?'':' · '+w.community)).join(' / ')):'Not enough eligible data')+'</b></p>'+(a.value!==null?'<span>'+esc(String(a.value))+'</span>':'')+'</article>').join('')+'</div>'+(consoleMode&&!b.awards&&b.year<b.currentYear&&awards.some(a=>a.winners.length)?'<div class=actions>'+button('Publish official awards','publishArenaAwards()','cta')+'</div>':'')
+  return '<h2>'+b.year+' Arena awards</h2><p>'+(b.awards?'Official awards · published '+esc(new Date(b.awards.publishedAt).toLocaleDateString()):'Provisional candidates · official awards can be published after the period ends. Ties share the award. Only verified results qualify.')+'</p><div class=awardGrid>'+awards.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+esc(a.criterion)+'</small><p><b>'+ (a.winners.length?esc(a.winners.map(w=>w.name+(w.community===w.name?'':' · '+w.community)).join(' / ')):'Not enough eligible data')+'</b></p>'+(a.value!==null?'<span>'+esc(String(a.value))+'</span>':'')+'</article>').join('')+'</div>'+(consoleMode&&!b.awards&&b.ended&&awards.some(a=>a.winners.length)?'<div class=actions>'+button('Publish official awards','publishArenaAwards()','cta')+'</div>':'')
  }
  if(boardMode==='Communities')return boardTable(['#','Community','Verified matches','Goals','Solo','Co-op'],b.communities.map((x,i)=>[i+1,x.name,x.played,x.goals,x.solo,x.coop]))
  if(boardMode==='Match stats'){
@@ -1906,15 +1964,15 @@ function networkBoardContent(b){
 }
 async function refreshNetworkBoard(){
  const box=$('networkBoardContent');if(!box)return
- const year=boardYear,key=year+':'+d.version
+ const year=boardYear,month=boardMonth,key=year+':'+month+':'+d.version
  if(boardCache?.key===key||boardPending===key)return
  boardPending=key
- try{const response=await fetch(endpoint('/leaderboard')+'&year='+year),value=await response.json();if(!response.ok)throw Error(typeof value==='string'?value:'Rankings unavailable')
- if(boardYear===year){boardCache={...value,key};if($('networkBoardContent'))$('networkBoardContent').innerHTML=networkBoardContent(boardCache)}
+ try{const response=await fetch(endpoint('/leaderboard')+'&year='+year+'&month='+month),value=await response.json();if(!response.ok)throw Error(typeof value==='string'?value:'Rankings unavailable')
+ if(boardYear===year&&boardMonth===month){boardCache={...value,key};if($('networkBoardContent'))$('networkBoardContent').innerHTML=networkBoardContent(boardCache)}
  }catch(e){if(boardYear===year&&$('networkBoardContent'))$('networkBoardContent').innerHTML='<p>'+esc(e.message)+'</p>'+button('Retry','refreshNetworkBoard()')}
  finally{if(boardPending===key)boardPending=null}
 }
-function publishArenaAwards(){if(!boardCache||boardCache.year!==boardYear)return;sendAction('leaderboard','publish',{year:boardYear})}
+function publishArenaAwards(){if(!boardCache||boardCache.year!==boardYear)return;sendAction('leaderboard','publish',{year:boardYear,month:boardMonth})}
 function ownerCoopSchedule(){
  queueMicrotask(refreshCoopSchedule)
  return '<h1>Network Co-op schedule</h1><p>View scheduled and completed Co-op fixtures from all communities. Open a community to schedule or manage matches.</p><section><div class=networkTabs>'+d.network.map(t=>'<div class=line><b>'+esc(t.name)+'</b><div class=actions><a class=eventOpen href="/?tenant='+encodeURIComponent(t.slug)+'&manage=1&view=fixtures">Solo fixtures ↗</a><a class=eventOpen href="/?tenant='+encodeURIComponent(t.slug)+'&manage=1&view=coop">Co-op fixtures ↗</a></div></div>').join('')+'</div><div id=ownerCoopContent>'+(scheduleCache?ownerCoopContent(scheduleCache.rows):'<p>Loading fixtures…</p>')+'</div></section>'
