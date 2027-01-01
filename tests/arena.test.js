@@ -265,6 +265,27 @@ test('Arena API with MongoDB',async t=>{
  await publish(awardYear,409)
  assert((await call(api+'leaderboard&console=1&year='+awardYear)).awards.categories.some(a=>a.winners.length))
  cookie=adminCookie
+ // Community governance is tenant-scoped and version checked.
+ const correction=async(action,fields={},status)=>call(api+'result-change&tenant=alpha',{version:(await data()).version,type:action,item:{id:delegated.id,action,reason:'Documented score correction for testing.',...fields}},status)
+ const deductionTeam=(await data()).teams[0]
+ const discipline=async(points,status)=>call(api+'discipline&tenant=alpha',{version:(await data()).version,type:'adjust',item:{id:deductionTeam.id,points,reason:'Documented competition discipline.'}},status)
+ cookie=first
+ await correction('edit',{a:3,b:1},403)
+ await discipline(2,403)
+ const tenantAwards=await call(api+'tenant-awards&tenant=alpha&year='+awardYear)
+ assert(tenantAwards.candidates.every(a=>a.winners.every(w=>w.slug==='alpha')))
+ await call(api+'tenant-awards&tenant=alpha',{version:(await data()).version,type:'publish',item:{year:awardYear}},403)
+ cookie=adminCookie
+ await correction('edit',{a:3,b:1})
+ assert.equal((await data()).matches.find(m=>m.id===delegated.id).a,3)
+ await correction('undo')
+ assert.equal((await data()).matches.find(m=>m.id===delegated.id).a,1)
+ assert.equal((await data()).hub.resultChanges.filter(h=>h.match===delegated.id).length,3)
+ await discipline(2)
+ assert.equal((await data()).teams.find(t=>t.id===deductionTeam.id).penalty,2)
+ await discipline(0)
+ assert.equal((await data()).teams.find(t=>t.id===deductionTeam.id).penalty,0)
+ assert.equal((await data()).hub.activity.target,40)
  const cup=await call(api+'competition&tenant=alpha',{type:'create',version:(await data()).version,item:{name:'Co-op alongside Cup',format:'Cup',start:new Date().toISOString().slice(0,10),length:4,unit:'weeks',entries:(await data()).teams.slice(0,4).map(x=>x.id)}})
  const eventPath='&event='+cup.event
  const cupData=()=>call(api+'data&tenant=alpha'+eventPath)
