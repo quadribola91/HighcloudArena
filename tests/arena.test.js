@@ -201,6 +201,72 @@ test('Arena API with MongoDB',async t=>{
  cookie=''
  await call(api+'resume&tenant=alpha',null,401)
  cookie=adminCookie
+ // Co-op roster and majority approvals, backed by genuine tenant accounts.
+ const existing=(await data()).accounts.filter(x=>x.role==='User')
+ const extraCookies=[],extraIds=[]
+ for(let i=0;i<4;i++){
+  cookie=adminCookie
+  const item={...user,username:'coop'+i,name:'Coop '+i,email:'coop'+i+'@example.org',phone:'+1202555020'+i,teamName:'Coop FC '+i,division:'Division A'}
+  const added=await call(api+'account&tenant=alpha',{version:(await data()).version,type:'create',item})
+  cookie=''
+  await call(api+'join',{email:item.email,password:added.temporary,newPassword})
+  extraCookies.push(cookie);extraIds.push((await data()).me.id)
+ }
+ cookie=adminCookie
+ const firstId=existing.find(a=>a.name==='Player').id
+ const secondId=peer
+ const fixture={stage:'Co-op',home:'derived',away:'derived',a:'',b:'',date:'2027-01-12',rosterHome:[firstId,extraIds[0]],rosterAway:[secondId,extraIds[1],extraIds[2]]}
+ const createMatch=async(item,status)=>call(api+'save&tenant=alpha',{type:'matches',version:(await data()).version,item},status)
+ await createMatch({...fixture,rosterAway:[firstId,extraIds[1]]},400)
+ await createMatch(fixture)
+ const match=(await data()).matches.find(m=>m.stage==='Co-op')
+ const report=async(type,item,status)=>call(api+'report&tenant=alpha',{version:(await data()).version,type,item:{id:match.id,...item}},status)
+ cookie=extraCookies[3]
+ await report('submit',{a:2,b:0},403)
+ cookie=first
+ await report('submit',{a:2,b:0})
+ assert.equal((await data()).reports.find(r=>r.id===match.id).status,'Pending')
+ await report('approve',{},403)
+ cookie=second
+ assert((await data()).hub.alerts.some(a=>a.targetId===match.id&&a.target==='match'))
+ await report('approve',{})
+ await report('approve',{},403)
+ cookie=extraCookies[0]
+ await report('approve',{})
+ assert.equal((await data()).matches.find(m=>m.id===match.id).a,'')
+ cookie=extraCookies[1]
+ await report('approve',{})
+ assert.equal((await data()).matches.find(m=>m.id===match.id).a,2)
+ cookie=adminCookie
+ await createMatch({...fixture,rosterAway:[secondId,extraIds[1]]})
+ const delegated=(await data()).matches.filter(m=>m.stage==='Co-op').at(-1)
+ await report('submit',{id:delegated.id,onBehalf:extraIds[3],a:1,b:0},400)
+ await report('submit',{id:delegated.id,onBehalf:firstId,a:1,b:0})
+ const published=(await data()).reports.find(r=>r.id===delegated.id)
+ assert.equal(published.status,'Resolved');assert.equal(published.onBehalf,firstId)
+ // Mail delivery is mocked at the external provider boundary; setup still uses
+ // real database state, same-origin API, expiry and password authentication.
+ const mail=[],realFetch=global.fetch
+ process.env.RESEND_API_KEY='test-only'
+ process.env.HIGHCLOUD_FROM='Arena <setup@example.org>'
+ global.fetch=async(url,opts)=>{
+  if(String(url)==='https://api.resend.com/emails'){mail.push(JSON.parse(opts.body));return new Response('{}',{status:200})}
+  return realFetch(url,opts)
+ }
+ try{
+  cookie=adminCookie
+  const setupUser={...user,username:'inviteuser',name:'Invited Player',email:'invite@example.org',phone:'+12025550220',teamName:'Invite FC',division:'Division A'}
+  const response=await call(api+'account&tenant=alpha',{version:(await data()).version,type:'create',item:setupUser})
+  assert.equal(response.mailed,true);assert.equal(response.adminMailed,true);assert.equal(response.temporary,undefined)
+  assert.equal(mail.length,2);assert.deepEqual(mail[0].to,[setupUser.email]);assert.deepEqual(mail[1].to,[item.email])
+  const setupToken=/#[s]etup=([A-Za-z0-9_-]{43})/.exec(mail[0].text)[1]
+  assert(!mail[1].text.includes(setupToken));assert(!(await data()).accounts.find(a=>a.email===setupUser.email).setupInvite)
+  cookie=''
+  await call(api+'setup-account',{email:setupUser.email,setupToken,newPassword})
+  await call(api+'setup-account',{email:setupUser.email,setupToken,newPassword},403)
+  assert.equal((await call(api+'join',{email:setupUser.email,password:newPassword})).slug,'alpha')
+ }finally{global.fetch=realFetch;delete process.env.RESEND_API_KEY;delete process.env.HIGHCLOUD_FROM}
+ cookie=adminCookie
  const snap=await state()
  const old=snap.version++
  assert(await save(old,snap))
