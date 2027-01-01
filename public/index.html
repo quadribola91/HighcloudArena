@@ -249,6 +249,24 @@ html[data-arena-theme=dark] #app .score{background:#213555;color:#d1e4ff}
 html[data-arena-theme=dark] #app .tabs{background:#0e1728;border:1px solid #304762}
 @media(prefers-reduced-motion:reduce){#hc .preview img,#modal[open]{animation:none;transform:none}}
 </style>
+
+<style>
+#hc>.hcbar.wrap{position:sticky;top:0;z-index:120;width:100%;max-width:none;padding:12px max(4vw,calc((100% - 1180px)/2));background:#fff;border-bottom:1px solid #dfe7f1;box-shadow:0 4px 18px #14284a0e}
+html[data-arena-theme=dark] #hc>.hcbar.wrap{background:#101a2a;border-color:#31445d}
+#hc [id]{scroll-margin-top:96px}
+#workspace>header{position:sticky;top:0;z-index:110;box-shadow:0 5px 18px #14284a13}
+#nav.bar:not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin;overscroll-behavior-inline:contain;padding:4px 0;gap:4px}
+#nav.bar button{flex:0 0 auto;width:auto;white-space:nowrap;font-size:.86rem;padding:10px 13px;min-height:40px;line-height:1.2}
+#nav.bar button.selected{background:#174bc6;color:#fff;border-bottom-color:#174bc6}
+.networkTable{overflow:auto;max-width:100%;scrollbar-width:thin}
+.networkTable table{min-width:620px;width:100%}.networkTable th,.networkTable td{text-align:left;white-space:nowrap}
+.networkTabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.networkTabs label{margin:0;min-width:120px}.networkTabs input{max-width:145px}
+.awardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.awardGrid article{padding:18px;border:1px solid #8b9bb84a;border-top:3px solid #c9a146;background:var(--paper,transparent);min-width:0}
+.awardGrid h3{margin-top:0}.awardGrid p{margin-bottom:5px}
+@media(max-width:760px){#workspace #brand{padding:6px 0;gap:6px}#workspace #brand .activityStrip{padding:0;gap:7px}#workspace #brand button.alertIcon{width:32px;height:32px}#workspace #brand button.alertIcon svg{width:16px;height:16px}#workspace #brand button{padding:8px 10px}#workspace #brand .crest{width:32px;height:32px}#workspace #brand strong small{display:none}#nav.bar button{font-size:.8rem;padding:9px 12px;min-height:36px}#hc>.hcbar.wrap{padding:9px 4%}.networkTable table{min-width:560px}}
+</style>
 <script>
 let leagues=[]
 let busy=0
@@ -547,7 +565,7 @@ function settingsMenu(){
  const h=d.hub,staff=d.admin,member=(d.me.id!=='root'&&!params.has('manage'))
  const chat=h.features.chat?button('Community chat','room()'):''
  const count=h.applications.filter(x=>staff?!x.reply:x.reply).length
- return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+button('Records access · '+d.accounts.filter(a=>a.recordsRequested).length,'recordAccess()')+button('Co-op player records','coopHistory()')+'<h4>Administration</h4>'+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Configure divisions','changeDivisions()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()')+button('Co-op player records','coopHistory()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
+ return panel('Settings','<h4>League</h4>'+go('Dashboard')+go('Friendlies')+go('Competitions')+'<h4>Community</h4>'+button('Notifications','notifyCenter()')+button('Alerts & permissions','deviceOptions()')+peopleButton()+(member?button('My profile','profileForm()')+(!staff?button('Export my personal data','personalFile()'):''):'')+button('Join requests'+(count?' · '+count:''),'joinInbox()')+(h.leaders?button('Leaders','showRankings()'):'')+'<h4>Billing & reports</h4>'+(staff?go('Plans & billing')+go('Advanced reports')+button('Records access · '+d.accounts.filter(a=>a.recordsRequested).length,'recordAccess()')+button('Co-op player records','coopHistory()')+'<h4>Administration</h4>'+go('Account review')+button('Publish news',"openEditor(\'news\')")+button('Branding','branding()')+button('Configure divisions','changeDivisions()')+button('Public standings','pickFeatured()'):button('Plans & billing','playerPlan()')+button('Quick games','gameLobby()')+button('Co-op player records','coopHistory()'))+'<h4>Support & account</h4>'+chat+button('Support & WhatsApp','supportBot()')+button('Sign out',"post(\'/logout\',{})"))
 }
 function dock(){
  const n=d.hub.members.reduce((s,m)=>s+unseen(m),0)
@@ -773,8 +791,9 @@ const paths={
  entry:'M11 8V3h10v18H11v-5 M2 12h14 M12 8l4 4-4 4'
 }
 function notices(){
+ const arenaNotices=(d.arenaNews||[]).filter(n=>!n.withdrawn).slice(0,25).map(n=>({id:n.id+':'+n.at,at:n.at,text:n.title,target:'platform-news',targetId:n.id,name:'HighCloudInc Arena'}))
  if(consoleMode)return d.network.flatMap(t=>[...t.alerts,...t.support.map(x=>({...x,target:'support'})),...t.orders.map(o=>({at:o.at,text:o.label+' · '+o.status,target:'billing'}))].map(x=>({...x,league:t.name,slug:t.slug})))
- return [...(d.hub.trialNotices||[]),...d.hub.alerts,...d.hub.applications.filter(x=>!d.admin&&x.reply).map(x=>({id:x.id,at:x.replied,text:'Join request · '+x.dest+' · '+x.reply,target:'join'})),...d.hub.support.filter(x=>x.reply).map(x=>({...x,text:x.reply,at:x.replied,target:'support'}))]
+ return [...arenaNotices,...(d.hub.trialNotices||[]),...d.hub.alerts,...d.hub.applications.filter(x=>!d.admin&&x.reply).map(x=>({id:x.id,at:x.replied,text:'Join request · '+x.dest+' · '+x.reply,target:'join'})),...d.hub.support.filter(x=>x.reply).map(x=>({...x,text:x.reply,at:x.replied,target:'support'}))]
 }
 const seenKey=()=>marker(consoleMode?'owner-notices':'league-notices')
 const noticeKey=x=>JSON.stringify([x.id,x.at,x.league,x.replied])
@@ -837,7 +856,7 @@ function noticeDestination(x){
  if(/submit|approve|disput|resolve|fixture|matches/i.test(t))return 'match'
  return 'news'
 }
-const noticeLabels={match:'Match centre',fixtures:'Fixtures',friendly:'Friendlies',billing:'Plans & billing',records:'Records access',support:'Support',join:'Join requests',news:'News'}
+const noticeLabels={match:'Match centre',fixtures:'Fixtures',friendly:'Friendlies',billing:'Plans & billing',records:'Records access',support:'Support',join:'Join requests',news:'News','platform-news':'Arena news'}
 function openNotice(x){
  const dest=noticeDestination(x)
  closePopup()
@@ -846,6 +865,7 @@ function openNotice(x){
  navigateNotice(dest,x.targetId)
 }
 function navigateNotice(dest,id){
+ if(dest==='platform-news'){show('Arena news');return}
  if(dest==='match'||dest==='fixtures'){show(dest==='match'?'Dashboard':'Fixtures');const m=d.matches?.find(x=>x.id===id);if(m)popup('Match details',d.me&&(d.admin||myMatch(m))?card(m):games([m]));return}
  if(dest==='friendly'){show('Friendlies');const el=document.querySelector('[data-friendly-id="'+CSS.escape(id||'')+'"]');el?.scrollIntoView({block:'center'});return}
  if(dest==='billing'){show('Plans & billing');return}
@@ -1075,7 +1095,7 @@ function panel(title,content){
  return '<details class="tenantMenu controlPanel"><summary>☰ '+title+'</summary><div><div class=panelHead><strong>'+title+'</strong><button type=button onclick="this.closest(\'details\').open=false" aria-label="Close settings">×</button></div>'+content+'</div></details>'
 }
 function ownerPanel(){
- return panel('Control centre','<h4>Communities</h4>'+button('Create community','newTenant()')+button('Plans & records','allRecords()')+button('Archive','archiveHub()')+'<h4>Billing & access</h4>'+button('Pricing, trials & features','chargeSettings()')+button('Requests & payments','financeView()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+'<h4>Communication</h4>'+button('Inbox · '+d.inbox.filter(x=>x.status==='Pending').length,'mailbox()')+button('Support messages','inboxView()')+button('Notifications','notifyCenter()')+'<h4>Platform</h4>'+button('Homepage CMS','editHome()')+button('Alerts & permissions','deviceOptions()')+button('Export','exportMenu()')+button('Sign out',"post('/logout',{})"))
+ return panel('Control centre','<h4>Communities</h4>'+button('Create community','newTenant()')+go('Co-op schedule','Network match scheduling')+go('Account review','Review accounts')+go('Leaderboards','Global leaderboards & awards')+go('Arena news','Publish Arena news')+button('Plans & records','allRecords()')+button('Archive','archiveHub()')+'<h4>Billing & access</h4>'+button('Pricing, trials & features','chargeSettings()')+button('Requests & payments','financeView()')+(d.primary?button(d.deputy?'Revoke Super Admin':'Appoint Super Admin','appoint()'):'')+'<h4>Communication</h4>'+button('Inbox · '+d.inbox.filter(x=>x.status==='Pending').length,'mailbox()')+button('Support messages','inboxView()')+button('Notifications','notifyCenter()')+'<h4>Platform</h4>'+button('Homepage CMS','editHome()')+button('Alerts & permissions','deviceOptions()')+button('Export','exportMenu()')+button('Sign out',"post('/logout',{})"))
 }
 function financeView(){
  popup('Plans & billing · Requests',d.network.map(t=>'<h3>'+esc(t.name)+'</h3>'+orders(t.orders.filter(o=>o.status==='Pending'),t.slug)+'<details><summary>Request history</summary>'+orders(t.orders.filter(o=>o.status!=='Pending'),t.slug)+'</details>').join(''))
@@ -1120,8 +1140,8 @@ const sum=k=>a.reduce((s,r)=>s+r[k],0)
 const ratio=(n,total)=>total?(100*n/total).toFixed(1)+'%':'—'
 return '<h1>Advanced reports</h1><div class="cards metrics">'+[['Match completion',ratio(sum('played'),sum('total'))],['Goals per game',sum('played')?(sum('goals')/sum('played')).toFixed(2):'—'],['Disputes per fixture',ratio(sum('disputes'),sum('total'))]].map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div><section><h2>Competition comparison</h2><table><tr>'+['Competition','Played','Goals','Home wins','Draws','Away wins','Confirmed','Scan matches','Disputes'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+a.map(r=>'<tr>'+[esc(r.title),r.played+'/'+r.total,r.goals,r.home,r.draws,r.played-r.home-r.draws,r.confirmed,r.verified,r.disputes].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><p>Includes active and archived competitions across league and cup matches. Confirmed counts opponent approvals. Scan matches count reports whose score matched a screenshot.</p></section>'
 }
-let d,tab=params.has('dashboard')?'Dashboard':'Overview',div='Elite',stats,played,upcoming,news,team
-const pages=['Overview','Community chat','Standings','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','News','Tournament','Rules','Competitions']
+let d,tab=({fixtures:'Fixtures',coop:'Co-op',review:'Account review'})[params.get('view')]||(params.has('dashboard')?'Dashboard':'Overview'),div='Elite',stats,played,upcoming,news,team
+const pages=['Overview','Standings','Leaderboards','Co-op','Community chat','Teams','Friendlies','Fixtures','Calendar','Results','Stats','Records','Arena news','News','Tournament','Rules','Competitions']
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const button=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>',go=(p,label=p,cls='link')=>button(label,"show('"+p+"')",cls)
 
@@ -1376,7 +1396,9 @@ function legacyArchive(id){
 }
 function limitedPage(){
  $('ownerLink').textContent='Tenant ID · '+d.catalog.slug
- $('nav').hidden=true
+ $('nav').hidden=false
+ $('nav').innerHTML=['Friendlies','Leaderboards','Arena news','Plans & billing',...(d.admin?['Account review']:[])].map(p=>go(p,p,p===tab?'selected':'')).join('')
+ if(['Leaderboards','Arena news','Account review'].includes(tab)){ $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings',go('Friendlies')+button('Sign out',"post('/logout',{})"));$('app').innerHTML=tab==='Leaderboards'?networkLeaderboardPage():tab==='Arena news'?arenaNewsPage():accountReviewPage();return }
  $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+panel('Settings','<h4>Community</h4>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Plans & billing','playerPlan()')+button('Export my personal data','personalFile()'))+button('Support & WhatsApp','supportBot()')+button('Sign out',"post('/logout',{})"))
  const records=d.admin&&d.catalog.active.length?'<section><h3>Archive past competitions</h3>'+d.catalog.active.map(e=>row(esc(e.title),action('Archive','legacyArchive',e.id,''))).join('')+'</section>':''
  $('app').innerHTML=billingBadge(d.hub.balance)+'<p>Friendly matches remain available. Renew to access competitions and standings.</p>'+go('Friendlies')+(d.admin?go('Plans & billing'):button('Export my personal data','personalFile()'))+button('Support','supportBot()')+(d.hub.arcade?button('Quick games','gameLobby()'):'')+(tab==='Plans & billing'?(d.admin?billingPage():playerBilling()):friendlyList()+records)
@@ -1388,22 +1410,23 @@ if(d.limited)return limitedPage()
 if(consoleMode){
  document.title='HighCloudInc Arena | Owner console'
  $('brand').innerHTML='<strong>HighCloudInc Arena</strong>'+(d.network?activityStrip()+ownerPanel():button('Admin sign in','manageOwner()'))
- $('nav').hidden=true
- $('app').innerHTML=d.network?toolsBar()+platformPage():'<section style="max-width:520px;margin:10vh auto"><b class=tag>HighCloudInc Arena</b><h1>Platform owner access</h1><p>Manage communities, admin subscriptions and payment requests.</p>'+button('Admin sign in','manageOwner()','cta')+'<p><a href="/#communities">Looking for your community? →</a></p></section>'
+ $('nav').hidden=!d.network
+ if(d.network)$('nav').innerHTML=['Overview','Leaderboards','Co-op schedule','Arena news','Account review'].map(p=>go(p,p,p===tab?'selected':'')).join('')
+ $('app').innerHTML=d.network?(tab==='Leaderboards'?networkLeaderboardPage():tab==='Co-op schedule'?ownerCoopSchedule():tab==='Arena news'?arenaNewsPage():tab==='Account review'?ownerAccountReview():toolsBar()+platformPage()):'<section style="max-width:520px;margin:10vh auto"><b class=tag>HighCloudInc Arena</b><h1>Platform owner access</h1><p>Manage communities, admin subscriptions and payment requests.</p>'+button('Admin sign in','manageOwner()','cta')+'<p><a href="/#communities">Looking for your community? →</a></p></section>'
  return
 }
 $('ownerLink').innerHTML=((d.me.id==='root'||params.has('manage'))?'<a href="/?console=1" style="color:white">Platform console</a> · ':'')+'Tenant ID · '+esc(tenantSlug)+(d.admin?' '+button('Export','exportMenu()'):'')
-if(!d.admin&&['Advanced reports','HighCloudInc Arena'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
+if(!d.admin&&['Advanced reports','HighCloudInc Arena','Account review'].includes(tab)||tab==='HighCloudInc Arena'&&!d.network)tab='Overview'
 document.body.classList.toggle('otherTenant',d.catalog.slug!=='wngn')
 calculate()
-if(!window.restoredPage){window.restoredPage=true;try{const saved=localStorage.getItem(marker('page'));if([...pages,'Dashboard','Plans & billing','Advanced reports'].includes(saved)&&!params.has('event')&&!params.has('reports'))tab=saved}catch{}}startSocial()
+if(!window.restoredPage){window.restoredPage=true;try{const saved=localStorage.getItem(marker('page'));if([...pages,'Dashboard','Plans & billing','Advanced reports','Account review'].includes(saved)&&!params.has('event')&&!params.has('reports')&&!params.has('view'))tab=saved}catch{}}startSocial()
 $('nav').hidden=false
 if(tab==='Dashboard'&&!d.me)tab='Overview'
 let s=d.settings[0],n=news[0],results=played.slice().reverse()
 document.title=s.name+' | HighCloudInc Arena'
 $('brand').innerHTML='<strong><span class=crest></span><span>'+esc(d.hub.theme?.brand||s.name)+'<small>Gaming Community</small></span></strong>'+activityStrip()+'<div class=actions>'+(d.me?.role==='User'&&!d.catalog.closed?button('↑ Upload result','chooseFixture()','cta'):'')+settingsMenu()+'</div>'
 if(tab==='Community chat'&&!d.hub.features.chat)tab='Overview'
-$('nav').innerHTML=pages.filter(p=>p!=='Community chat'||d.hub.features.chat).map(p=>go(p,p,p===tab?'selected':'')).join('')
+$('nav').innerHTML=[...pages,...(d.admin?['Account review']:[])].filter(p=>p!=='Community chat'||d.hub.features.chat).map(p=>go(p,p,p===tab?'selected':'')).join('')
 let html=row('<h1>'+tab+'</h1>',edit(({Teams:'teams',News:'news',Fixtures:'matches',Tournament:'matches',Results:'matches',Rules:'settings'})[tab]||'',tab==='Rules'?'1':'',tab==='Rules'?'Edit rules':'+ Add'))
 if(!['Teams','News','Fixtures','Tournament','Results','Rules'].includes(tab))html='<h1>'+tab+'</h1>'
 switch(tab){
@@ -1414,13 +1437,17 @@ case 'Plans & billing':html=d.admin?billingPage():playerBilling();break
 case 'HighCloudInc Arena':html=platformPage();break
 case 'Advanced reports':html=analyticsPage()+historyStats();break
 case 'Dashboard':html=dashboard()+globalBoard();break
+case 'Leaderboards':html=networkLeaderboardPage();break
+case 'Arena news':html=arenaNewsPage();break
+case 'Account review':html=d.admin?accountReviewPage():'<p>Administrator access required.</p>';break
+case 'Co-op':html='<h1>Co-op matches</h1><p>Team fixtures, independent of solo standings and knockout progression.</p>'+(d.admin&&!d.catalog.closed?button('+ Schedule Co-op','scheduleCoop()','cta'):'')+'<section><h2>Upcoming</h2>'+games(upcoming.filter(m=>m.rosters))+'</section><section><h2>Results</h2>'+games(results.filter(m=>m.rosters))+'</section>';break
 case 'Overview':html='<div class=hero>'+art+'<b class=tag>'+esc(s.season)+' &nbsp; / &nbsp; '+(n?'Latest news':'League hub')+'</b><h1>'+esc(d.hub.theme?.headline||n?.title||s.name)+'</h1><p>'+esc(d.hub.theme?.welcome||n?.body||'Follow your league here.')+'</p>'+go(n?'News':'Rules',n?'Read update →':'View rules','cta')+go('Friendlies','Friendly matches')+button('Support','supportBot()')+'</div>'+(d.hub.theme?.layout==='compact'?'':'<section>'+row('<h2>Community activity</h2>',go('Calendar'))+bars([['Matches played',played.length],['Upcoming',upcoming.length],['Confirmed friendlies',d.hub.friendlies.filter(f=>f.status==='Confirmed').length]])+'</section>')+'<div class=grid><div>'+table(true)+'<section>'+row('<h2>League news</h2>',go('News','All news ↗'))+posts(news.slice(0,2))+'</section></div><div><section>'+row('<h2>Latest results</h2>',go('Results','View all ↗'))+games(results.slice(0,3))+'</section><section>'+row('<h2>Up next</h2>',go('Fixtures','Schedule ↗'))+games(upcoming.slice(0,3))+'</section></div></div>';break
-case 'Standings':html+=go('Dashboard','My dashboard','cta')+table()+globalBoard();break
+case 'Standings':html+=go('Dashboard','My dashboard','cta')+go('Leaderboards','Global leaderboards')+table()+globalBoard();break
 case 'News':html+='<section>'+posts(news)+'</section>';break
 case 'Teams':html+='<div class=cards>'+(stats.map(t=>'<section><h3>'+badge(t)+'</h3><b>'+esc(t.player)+'</b> · '+esc(t.division)+'<p>'+t.w+' wins · '+t.d+' draws · '+t.l+' losses</p>'+button('Match history',"historyFor('"+t.id+"')")+edit('teams',t.id)+'</section>').join('')||empty)+'</div>';break
 case 'Rules':html+='<section><p>'+esc(s.rules)+'</p></section>';break
 case 'Calendar':html+=calendarView();break
-case 'Fixtures':case 'Results':html+=(tab==='Fixtures'&&d.admin&&!d.hub.format&&!d.catalog.closed?button('+ Schedule Co-op','scheduleCoop()','cta'):'')+'<section>'+games(tab==='Fixtures'?upcoming:results)+'</section>';break
+case 'Fixtures':case 'Results':html+=(tab==='Fixtures'&&d.admin&&!d.catalog.closed?button('+ Schedule Co-op','scheduleCoop()','cta'):'')+'<section>'+games(tab==='Fixtures'?upcoming:results)+'</section>';break
 case 'Tournament':{const e=competitionItems().find(x=>x.id===d.catalog.selected);if(e?.period)html+='<section>'+esc(e.period)+' · '+esc(e.start)+' to '+esc(e.end)+'</section>'}html+='<section><h2>Cup fixtures & results</h2>'+games([...upcoming,...results].filter(m=>m.stage!=='League'&&m.stage!=='Co-op'))+'</section>';break
 default:
 if(!d.hub.leaders){html+='<section><h2>Unlock competition statistics</h2>'+(d.admin?'<p>Included with paid community plans.</p>'+go('Plans & billing','Compare plans','cta'):'<p>Get goal, passing, possession and goalkeeper rankings with player reports.</p>'+button('Player reports','personalReports()','cta'))+'</section>';break}
@@ -1584,7 +1611,7 @@ let done=mine.filter(m=>m.a!==''&&reportFor(m.id)).sort(order).reverse()
 let pending=d.reports.filter(r=>r.status==='Pending'),issues=d.reports.filter(r=>r.status==='Disputed')
 let top=row('<div><b class=tag>'+esc(u.role==='Super Admin'&&!params.has('manage')?'Admin':u.role)+' dashboard</b><h2>'+esc(u.name)+(staff?'':' · '+esc(team(u.team).name))+'</h2></div>',button('Sign out',"post('/logout',{})"))
 let counts='<div class="cards metrics">'+[[staff?'Awaiting confirmation':'Your reviews',staff?pending.length:pending.filter(r=>!approvalIds(r).includes(u.id)).length],['Disputed',issues.length],['Published reports',done.length]].map(([k,v])=>'<section><small>'+k+'</small><b>'+v+'</b></section>').join('')+'</div>'
-let tools=staff?'<section><h3>League controls</h3><div class=actions>'+edit('teams','','Add player & team')+edit('matches','','Schedule match')+(!d.hub.format?button('Schedule Co-op','scheduleCoop()'):'')+edit('news','','Publish news')+edit('settings','1','League settings')+(root&&!d.catalog.closed?button('Clear matches','resetSeason()','danger'):'')+'</div><p>Edit teams and profiles in Teams. Manage fixtures, results and news on their respective pages.</p></section>':'<section><h3>How results work</h3><p>Enter the home score first. Your submission counts as your approval. Each participant can approve once. Co-op matches require all but one participant to approve (minimum two). Confirmed results go straight to the results page. Staff decide disputes.</p></section>'
+let tools=staff?'<section><h3>League controls</h3><div class=actions>'+edit('teams','','Add player & team')+edit('matches','','Schedule match')+button('Schedule Co-op','scheduleCoop()')+edit('news','','Publish news')+edit('settings','1','League settings')+(root&&!d.catalog.closed?button('Clear matches','resetSeason()','danger'):'')+'</div><p>Edit teams and profiles in Teams. Manage fixtures, results and news on their respective pages.</p></section>':'<section><h3>How results work</h3><p>Enter the home score first. Your submission counts as your approval. Each participant can approve once. Co-op matches require all but one participant to approve (minimum two). Confirmed results go straight to the results page. Staff decide disputes.</p></section>'
 let accounts=staff?'<section>'+row('<h3>Access management</h3>',button('+ Add user','accountForm()','cta'))+'<p>'+(root?'Create admins or users. Only you can manage admins and clear the season.':'Create and manage users. Super Admin manages staff access.')+'</p>'+d.accounts.filter(a=>(d.me.id==='root'||params.has('manage'))||a.role!=='Super Admin').map(a=>'<div class=line><b>'+esc(a.name)+'</b> · '+(a.role==='User'?'User':'Admin')+'<small>'+esc(a.email||'No email registered')+'</small><small>'+(a.team?esc(team(a.team).name)+' · ':'')+(a.active?'Active':'Disabled')+'</small><div class=actions>'+(a.role==='User'?action('Permissions','permissions',a.id,''):'')+action('Login details','accountAction',a.id,'email')+action('Rename','accountAction',a.id,'rename')+action('Reset password / resend setup','accountAction',a.id,'rotate')+action(a.active?'Disable':'Enable','accountAction',a.id,'toggle')+'</div></div>').join('')+'</section>':''
 let feed=(title,arr)=>'<section><h3>'+title+'</h3>'+(arr.map(card).join('')||'<small>Nothing here yet</small>')+'</section>'
 return top+(staff?'<section>'+row('<h2>Match centre</h2>',button('Upload on behalf','chooseFixture()','cta'))+'</section>'+playerTools():uploadPanel(u.team))+counts+'<div class=grid><div>'+feed('Disputes',queue.filter(m=>reportFor(m.id)?.status==='Disputed'))+feed(staff?'Incoming results':'My fixtures',queue.filter(m=>reportFor(m.id)?.status!=='Disputed'))+feed('Published reports',done)+'</div><div>'+tools+accounts+'</div></div>'}
@@ -1698,6 +1725,7 @@ if(url==='/login')tab='Dashboard'
 if(url==='/billing'||url==='/hub'&&['subscribe','recordRequest'].includes(obj.type))tab='Plans & billing'
 if(url==='/competition')tab='Competitions'
 if(url==='/save'&&obj.type==='teams'&&!obj.remove)tab='Teams'
+if(url==='/save'&&obj.type==='matches'&&obj.item?.stage==='Co-op')tab='Co-op'
 await load()
 if(url==='/hub'&&obj.type==='replyJoin')joinInbox()
 
@@ -1824,6 +1852,82 @@ function startApp(){
 $('workspace').hidden=false
 load().then(()=>{if(d?.me&&!d.limited&&params.has('notice'))navigateNotice(params.get('notice'),params.get('target'));const plan=params.get('plan');if(d?.admin&&['Starter','Pro','Premium'].includes(plan)){show('Plans & billing');history.replaceState(null,'',base);buyTier(plan)}if(!d?.limited&&params.has('requests')&&d?.admin)joinInbox();if(!d?.limited&&params.has('reports')&&d?.admin)show('Advanced reports');if(params.has('payment')&&d?.admin){show('Plans & billing');const id=params.get('payment');history.replaceState(null,'',base);if(d.office.orders.some(x=>x.id===id&&x.status==='Pending'))paymentStatus(id,'verify')}});setInterval(()=>load(false),15000)}
 withSpinner('/api/league?route=/methods').then(r=>r.json()).then(v=>{emailEnabled=!!v.email}).catch(()=>{})
+const reviewDecisionLabels={flag:'Flag for review',clear:'Clear flag / no violation',restrict:'Restrict uploads and messaging',unrestrict:'Restore uploads and messaging', 'remove-rights':'Remove delegated rights',revoke:'Revoke sign-in access',restore:'Restore sign-in access'}
+let reviewCache=null,reviewPending=null
+function ownerAccountReview(){return '<h1>Account integrity</h1><p>Open a tenant to investigate evidence, document decisions and manage user access. A possible matching identity is only a review signal, not evidence of cheating.</p><section>'+d.network.map(t=>row('<b>'+esc(t.name)+'</b>','<a class=eventOpen href="/?tenant='+encodeURIComponent(t.slug)+'&manage=1&view=review">Review accounts ↗</a>')).join('')+'</section>'}
+function accountReviewPage(){
+ queueMicrotask(refreshAccountReview)
+ return '<h1>Account integrity review</h1><p>Investigate suspected cheating, duplicate identities or misuse. Decisions require a documented reason and are recorded in the audit history. Review signals are not automatic findings.</p><section id=accountReviewContent>'+(reviewCache?accountReviewContent(reviewCache.rows):'<p>Loading accounts…</p>')+'</section>'
+}
+function accountReviewContent(rows){
+ return rows.map((a,i)=>'<article class=line>'+row('<div><b>'+esc(a.name)+'</b><small>'+esc(a.username||'')+' · '+esc(a.role)+' · '+(a.active?'Active':'Access disabled')+(a.holdUploads?' · Uploads restricted':'')+(a.muted?' · Messaging restricted':'')+'</small></div>',button('Review','reviewAccount('+i+')'))+(a.possibleDuplicate?'<p class=danger>Possible matching identity on another account — review independently.</p>':'')+(a.history.length?'<details><summary>Review history ('+a.history.length+')</summary>'+a.history.slice().reverse().map(h=>'<div class=line><b>'+esc(reviewDecisionLabels[h.decision]||h.decision)+'</b><small>'+esc(h.by)+' · '+esc(stamp(h.at))+'</small><p>'+esc(h.reason)+'</p></div>').join('')+'</details>':'')+'</article>').join('')||'<p>No eligible accounts.</p>'
+}
+async function refreshAccountReview(){
+ if(!$('accountReviewContent')||reviewCache?.version===d.version||reviewPending===d.version)return
+ const version=d.version;reviewPending=version
+ try{const res=await fetch(endpoint('/account-review')),rows=await res.json();if(!res.ok)throw Error(typeof rows==='string'?rows:'Account review unavailable');reviewCache={version,rows};if($('accountReviewContent'))$('accountReviewContent').innerHTML=accountReviewContent(rows)}
+ catch(e){if($('accountReviewContent'))$('accountReviewContent').textContent=e.message}finally{if(reviewPending===version)reviewPending=null}
+}
+function reviewAccount(index){
+ const a=reviewCache?.rows[index];if(!a)return
+ ask('Review '+esc(a.name),'<label>Decision<select name=decision>'+Object.entries(reviewDecisionLabels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Evidence and reason<textarea name=reason required minlength=10 maxlength=800 rows=5 placeholder="Describe the evidence reviewed and why this action is justified"></textarea></label><p>Revocation immediately disables sign-in. Restoration requires a new documented decision.</p>',v=>sendAction('account-review','review',{id:a.id,...v}),'Record decision')
+}
+function arenaNewsPage(){
+ const all=d.arenaNews||[]
+ return row('<h1>HighCloudInc Arena news</h1>',consoleMode?button('+ Announcement','arenaAnnouncement()','cta'):'')+'<p>Platform updates and upcoming free or paid tournaments across all communities.</p><section>'+all.map((n,i)=>'<article class=line><small>'+esc(n.kind)+' · '+esc(n.entry==='All'?'All communities':n.entry+' entry')+' · '+esc(stamp(n.at))+(n.withdrawn?' · Withdrawn':'')+'</small><h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p>'+(n.date?'<p>Scheduled date: '+esc(n.date)+'</p>':'')+(n.entry==='Paid'?'<p>Planned entry: '+esc(String(n.coins))+' Arena Coins (US$'+(n.coins/10).toFixed(2)+'). Registration/payment is not enabled yet.</p>':'')+(consoleMode?'<div class=actions>'+button('Edit','arenaAnnouncement('+i+')')+(!n.withdrawn?button('Withdraw','withdrawArenaNews('+i+')'):'')+'</div>':'')+'</article>').join('')+'</section>'+(all.length?'':'<p>No platform announcements yet.</p>')
+}
+function arenaAnnouncement(i=-1){
+ const n=d.arenaNews?.[i]||{}
+ ask(n.id?'Edit announcement':'Publish to all communities','<label>Title<input required name=title maxlength=100 value="'+esc(n.title||'')+'"></label><label>Message<textarea required name=body minlength=10 maxlength=2500 rows=6>'+esc(n.body||'')+'</textarea></label><label>Type<select name=kind>'+['Update','Tournament'].map(v=>'<option '+(n.kind===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Entry<select name=entry>'+['All','Free','Paid'].map(v=>'<option '+(n.entry===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Planned match date (optional)<input name=date type=date value="'+esc(n.date||'')+'"></label><label>Entry price in coins (paid tournaments only)<input name=coins type=number min=0 max=1000000 step=1 value="'+(n.coins||0)+'"></label><p>All current and future tenant members can see published announcements. Payment and prize settlement are not enabled by this announcement.</p>',v=>sendAction('platform','announcement',{...v,id:n.id}),'Publish announcement')
+}
+function withdrawArenaNews(i){const n=d.arenaNews[i];if(n)sendAction('platform','announcement',{id:n.id,withdraw:true})}
+let boardYear=new Date().getUTCFullYear(),boardMode='Solo',boardCache=null,boardPending=null,scheduleCache=null,schedulePending=null
+function boardTable(headers,rows){
+ return '<div class=networkTable><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(String(v??'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p>No eligible verified results yet.</p>')
+}
+function boardSelect(year){if(Number.isInteger(+year)&&+year>=2000&&+year<=new Date().getUTCFullYear()){boardYear=+year;render()}}
+function boardTab(mode){boardMode=mode;render()}
+function networkLeaderboardPage(){
+ queueMicrotask(refreshNetworkBoard)
+ return '<h1>Global leaderboards</h1><p>Compare verified competition results across Arena communities, including archived competitions. Detailed individual records remain subject to your plan.</p><section><div class=networkTabs><label>Calendar year (UTC)<input type=number min=2000 max='+new Date().getUTCFullYear()+' value='+boardYear+' onchange="boardSelect(this.value)"></label>'+['Solo','Match stats','Co-op','Communities','Awards'].map(mode=>button(mode,"boardTab('"+mode+"')",mode===boardMode?'selected':'')).join('')+'</div><div id=networkBoardContent>'+(boardCache?.year===boardYear?networkBoardContent(boardCache):'<p>Loading verified rankings…</p>')+'</div></section>'
+}
+function networkBoardContent(b){
+ if(boardMode==='Awards'){
+  const awards=b.awards?.categories||b.candidates
+  return '<h2>'+b.year+' Arena awards</h2><p>'+(b.awards?'Official awards · published '+esc(new Date(b.awards.publishedAt).toLocaleDateString()):'Provisional candidates · official awards can be published after the year ends. Ties share the award. Only verified results qualify.')+'</p><div class=awardGrid>'+awards.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+esc(a.criterion)+'</small><p><b>'+ (a.winners.length?esc(a.winners.map(w=>w.name+(w.community===w.name?'':' · '+w.community)).join(' / ')):'Not enough eligible data')+'</b></p>'+(a.value!==null?'<span>'+esc(String(a.value))+'</span>':'')+'</article>').join('')+'</div>'+(consoleMode&&!b.awards&&b.year<b.currentYear&&awards.some(a=>a.winners.length)?'<div class=actions>'+button('Publish official awards','publishArenaAwards()','cta')+'</div>':'')
+ }
+ if(boardMode==='Communities')return boardTable(['#','Community','Verified matches','Goals','Solo','Co-op'],b.communities.map((x,i)=>[i+1,x.name,x.played,x.goals,x.solo,x.coop]))
+ if(boardMode==='Match stats'){
+  const labels=['Possession %','Shots','Shots on target','Fouls','Offsides','Corner kicks','Free kicks','Passes','Successful passes','Crosses','Interceptions','Tackles','Saves']
+  return '<p>Only statistics captured on approved result screenshots. Possession is averaged; other metrics are totals. Missing observations are shown as —.</p>'+boardTable(['Player','Community',...labels],b.solo.map(x=>[x.name,x.community,...labels.map(k=>x.stats?.[k])]))
+ }
+ if(boardMode==='Co-op')return '<p>Ranked by verified evaluation points. Blank metrics mean no verified screenshot value.</p>'+boardTable(['#','Player','Community','Played','Wins','Evaluation points','Evaluated','Goals','Attack','Shooting','Duels','Defence','Passing','Dribbling'],b.coop.map((x,i)=>[i+1,x.name,x.community,x.played,x.wins,x.totalPoints,x.evaluated,x.goals,x.attackingPositioning,x.shooting,x.duelling,x.defensivePositioning,x.passing,x.dribbling]))
+ return '<p>Ranked by points, goal difference and goals. Only approved results with linked players qualify.</p>'+boardTable(['#','Player','Community','P','W','D','L','GF','GA','GD','Pts','Clean sheets'],b.solo.map((x,i)=>[i+1,x.name,x.community,x.played,x.wins,x.draws,x.losses,x.goals,x.against,x.goals-x.against,x.points,x.cleanSheets]))
+}
+async function refreshNetworkBoard(){
+ const box=$('networkBoardContent');if(!box)return
+ const year=boardYear,key=year+':'+d.version
+ if(boardCache?.key===key||boardPending===key)return
+ boardPending=key
+ try{const response=await fetch(endpoint('/leaderboard')+'&year='+year),value=await response.json();if(!response.ok)throw Error(typeof value==='string'?value:'Rankings unavailable')
+ if(boardYear===year){boardCache={...value,key};if($('networkBoardContent'))$('networkBoardContent').innerHTML=networkBoardContent(boardCache)}
+ }catch(e){if(boardYear===year&&$('networkBoardContent'))$('networkBoardContent').innerHTML='<p>'+esc(e.message)+'</p>'+button('Retry','refreshNetworkBoard()')}
+ finally{if(boardPending===key)boardPending=null}
+}
+function publishArenaAwards(){if(!boardCache||boardCache.year!==boardYear)return;sendAction('leaderboard','publish',{year:boardYear})}
+function ownerCoopSchedule(){
+ queueMicrotask(refreshCoopSchedule)
+ return '<h1>Network Co-op schedule</h1><p>View scheduled and completed Co-op fixtures from all communities. Open a community to schedule or manage matches.</p><section><div class=networkTabs>'+d.network.map(t=>'<div class=line><b>'+esc(t.name)+'</b><div class=actions><a class=eventOpen href="/?tenant='+encodeURIComponent(t.slug)+'&manage=1&view=fixtures">Solo fixtures ↗</a><a class=eventOpen href="/?tenant='+encodeURIComponent(t.slug)+'&manage=1&view=coop">Co-op fixtures ↗</a></div></div>').join('')+'</div><div id=ownerCoopContent>'+(scheduleCache?ownerCoopContent(scheduleCache.rows):'<p>Loading fixtures…</p>')+'</div></section>'
+}
+function ownerCoopContent(rows){
+ return rows.length?'<div class=networkTable><table><thead><tr><th>Date</th><th>Community / competition</th><th>Format</th><th>Home</th><th>Away</th><th>Result</th><th>Status</th></tr></thead><tbody>'+rows.map(m=>'<tr><td>'+esc(m.date)+'</td><td><a href="/?tenant='+encodeURIComponent(m.slug)+'&event='+encodeURIComponent(m.event)+'&manage=1&view=coop">'+esc(m.community)+' / '+esc(m.competition)+'</a></td><td>'+esc(m.format)+'</td><td>'+esc(m.home.join(', '))+'</td><td>'+esc(m.away.join(', '))+'</td><td>'+esc(m.a===''?'—':m.a+' – '+m.b)+'</td><td>'+esc(m.status+(m.archived?' · Archived':''))+'</td></tr>').join('')+'</tbody></table></div>':'<p>No Co-op fixtures scheduled yet.</p>'
+}
+async function refreshCoopSchedule(){
+ if(!$('ownerCoopContent')||scheduleCache?.version===d.version||schedulePending===d.version)return
+ const version=d.version;schedulePending=version
+ try{const response=await fetch(endpoint('/coop-schedule')),rows=await response.json();if(!response.ok)throw Error('Schedule unavailable');scheduleCache={version,rows};if($('ownerCoopContent'))$('ownerCoopContent').innerHTML=ownerCoopContent(rows)}
+ catch(e){if($('ownerCoopContent'))$('ownerCoopContent').textContent=e.message}finally{if(schedulePending===version)schedulePending=null}
+}
 function globalBoard(){const rows=d.hub?.networkBoard||[];return '<section><h2>Community leaderboard</h2><p>Published league and qualifier matches across active communities. Updated from the server.</p><table><thead><tr><th>Community</th><th>Matches</th><th>Goals</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.played)+'</td><td>'+esc(x.goals)+'</td></tr>').join('')+'</tbody></table></section>'}
 function toggleArenaTheme(){const next=document.documentElement.dataset.arenaTheme==='dark'?'light':'dark';document.documentElement.dataset.arenaTheme=next;try{localStorage.setItem('hc.theme.mode',next)}catch{}}
 try{document.documentElement.dataset.arenaTheme=localStorage.getItem('hc.theme.mode')==='dark'?'dark':'light'}catch{}
